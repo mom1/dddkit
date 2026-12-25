@@ -76,13 +76,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
-      - name: Download distributions from the published library release
+      - name: Verify the release attestation and downloaded distributions
         id: distributions
         shell: bash
         env:
@@ -107,6 +108,7 @@ jobs:
           gh release view "$LIBRARY_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,publishedAt |
             jq -e --arg tag "$LIBRARY_TAG" \
               '.tagName == $tag and .isDraft == false and .isPrerelease == false and (.publishedAt | type == "string" and length > 0)' >/dev/null
+          gh release verify "$LIBRARY_TAG" --repo "$GITHUB_REPOSITORY"
 
           version=${LIBRARY_TAG#v}
           wheel="dddkit-${version}-py3-none-any.whl"
@@ -120,6 +122,8 @@ jobs:
             echo '::error::Expected a wheel and an sdist for this library version'
             exit 1
           fi
+          gh release verify-asset "$LIBRARY_TAG" "$dist/$wheel" --repo "$GITHUB_REPOSITORY"
+          gh release verify-asset "$LIBRARY_TAG" "$dist/$sdist" --repo "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: bundle
         with:
