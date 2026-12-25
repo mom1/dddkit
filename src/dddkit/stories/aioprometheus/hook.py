@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from dddkit.exceptions import MissingDependencyError
-from dddkit.stories.hooks import StepStatus
+from dddkit.stories._metrics import step_duration_ms, story_duration_ms
 from dddkit.stories.story import StepExecutionInfo, StoryExecutionContext
 
 try:
@@ -60,10 +60,10 @@ class PrometheusMetricsHook:
 
         PrometheusMetricsHook._metrics[self._step_metric_name].observe(
             {'story_name': story_name, 'step_name': step_info.step_name, 'status': status},
-            int(step_info.meta.get('duration', 0) * 1000),
+            step_duration_ms(step_info),
         )
-        if step_info.step_index == len(context.steps) - 1 or status == StepStatus.FAILED:
+        total = story_duration_ms(context, step_info)
+        if total is not None:
             PrometheusMetricsHook._metrics[self._metric_name].observe(
-                {'story_name': story_name, 'status': status},
-                int(sum(step.meta.get('duration', 0) for step in context.steps) * 1000),
+                {'story_name': story_name, 'status': status}, total
             )
