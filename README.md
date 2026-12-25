@@ -41,6 +41,7 @@ Kit for using DDD (Domain-Driven Design) tactical patterns in Python.
   - [Stories](#stories)
     - [Basic Story Usage](#basic-story-usage)
     - [Stories with Async Operations](#stories-with-async-operations)
+    - [Typed Story runners](#typed-story-runners)
     - [Stories with Hooks](#stories-with-hooks)
 - [Prometheus Integration](#prometheus-integration)
   - [Available Hook Classes](#available-hook-classes)
@@ -321,6 +322,10 @@ logging, and timing.
 
 #### Basic Story Usage
 
+Import `I` directly from `dddkit.stories`. Each Story gets its own step recorder. Write `I.add_item` without
+parentheses: the declaration records a name, not a call. Type checkers can flag `I.add_item()` but cannot verify
+that the Story defines a method with the recorded name.
+
 ```python
 from dataclasses import dataclass
 from dddkit.stories import I, Story
@@ -406,6 +411,60 @@ async def run_async_story():
 
 # asyncio.run(run_async_story())
 ```
+
+#### Typed Story runners
+
+Inject a runner when the caller needs the result of a process without managing its intermediate state.
+Each call constructs a fresh `Story.State`, executes the story with its usual steps and hooks, then reads
+`state.result` on success. Direct `story(state)` calls are unchanged.
+
+```python
+from dataclasses import dataclass, field
+
+from dddkit.stories import Call, I, Input, Output, Result, Story
+
+
+class QuoteOrder(Story):
+    I.check_quantity
+    I.calculate_total
+
+    @dataclass(kw_only=True, slots=True)
+    class State(Output[int]):
+        quantity: Input[int]
+        unit_price_cents: Input[int]
+        total_cents: Result[int] = field(init=False)
+
+    def check_quantity(self, state: State) -> None:
+        if state.quantity < 1:
+            raise ValueError('Quantity must be positive')
+
+    def calculate_total(self, state: State) -> None:
+        state.total_cents = state.quantity * state.unit_price_cents
+
+
+quote: Call[QuoteOrder] = Call(QuoteOrder())
+assert quote(quantity=2, unit_price_cents=450) == 900
+```
+
+- `Call(story)` rejects async methods, steps with an async `__call__` and async `Story.__call__` overrides before execution.
+  If a synchronous step or Story wrapper returns an awaitable, `Call` raises `TypeError` instead of returning
+  a result. Earlier steps may already have run.
+- `await AwaitCall(story)(...)` runs synchronous and asynchronous steps in the caller's running loop.
+- `AsyncCall(story)` uses `asyncio.run` from synchronous code. Do not reuse loop-bound clients across calls.
+
+Async execution awaits each step's result before running the next step, even through a synchronous decorator.
+Both blocking runners reject calls inside a running loop. Errors and cancellation propagate to the caller.
+
+The `State` constructor defines the arguments. `Input[T]` marks an input for introspection; it does not change
+the constructor. `Output[T]` requires exactly one `Result[T]` field and reserves `result` for reading it.
+If `T` is an `Annotated` alias such as Pydantic's `PositiveInt`, use the same alias or matching metadata in both.
+Annotations must resolve at class definition time. This checks declarations, not the values assigned at runtime.
+With Pydantic v2, use `class State(BaseModel, Output[int])` and `_total: Result[int] = PrivateAttr()` for a
+step-produced value. Pydantic is not required by the runners.
+
+Alternatively, omit `Output` and provide a typed `result` field or a `@property` named `result`. This works for
+computed results and annotations that cannot resolve during class definition. An explicit `None` is a valid result;
+an unset field raises `AttributeError`. Runners do not supply a default or return the entire state implicitly.
 
 #### Stories with Hooks
 
