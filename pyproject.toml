@@ -216,10 +216,10 @@ extend-ignore = [
   "RUF003",   # ambiguous-unicode-character-comment
   "RUF012",   # Mutable class attributes should be annotated with typing.ClassVar
   "S105",     # hardcoded-password-string
-  "S110",     # try-except-pass detected, consider logging the exception TODO: хочу включить, нужно обсудить.
+  "S110",     # try-except-pass detected, consider logging the exception. TODO: Discuss enabling this rule.
   "S608",     # hardcoded-sql-expression
   "SIM105",   # Use contextlib.suppress({exception}) instead of try-except-pass
-  "TRY003",   # raise-vanilla-args TODO: хочу включить, нужно обсудить.
+  "TRY003",   # raise-vanilla-args. TODO: Discuss enabling this rule.
   "S610",     # django-extra
   # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
   "W191",     # tab-indentation
@@ -266,7 +266,7 @@ known-local-folder = ["."]
 # https://beta.ruff.rs/docs/rules/#flake8-tidy-imports-tid
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.dataclasses.dataclass".msg = "Use 'from dataclasses import dataclass'"
-"typing.TypedDict".msg = "Use 'from typing_extensions import TypedDict'"  # до python 3.12
+"typing.TypedDict".msg = "Use 'from typing_extensions import TypedDict'"  # Before Python 3.12
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [
