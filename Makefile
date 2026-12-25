@@ -98,24 +98,10 @@ build:
 	@uv build
 	@echo "${OK} Project is built 📦"
 
-agent-rules: CLAUDE.md AGENTS.md QWEN.md
-
-# Use .cursor/rules for sources of rules.
-# Create Claude and Codex rules from these.
-CLAUDE.md: .cursor/rules/general.mdc .cursor/rules/python.mdc
-	cat .cursor/rules/general.mdc .cursor/rules/python.mdc > CLAUDE.md
-
-AGENTS.md: .cursor/rules/general.mdc .cursor/rules/python.mdc
-	cat .cursor/rules/general.mdc .cursor/rules/python.mdc > AGENTS.md
-
-QWEN.md: .cursor/rules/general.mdc .cursor/rules/python.mdc
-	cat .cursor/rules/general.mdc .cursor/rules/python.mdc > QWEN.md
-
 .PHONY: clean
 clean: 												## Cleanup temporary build artifacts
 	@echo "${INFO} Cleaning working directory... ♻️"
 	@rm -rf .pytest_cache .ruff_cache .hypothesis build/ -rf dist/ .eggs/ .coverage coverage.xml coverage.json htmlcov/ .mypy_cache .ropeproject/
-	@rm -rf CLAUDE.md AGENTS.md QWEN.md
 	@find . -name '*.egg-info' -exec rm -rf {} +
 	@find . -name '*.egg' -exec rm -f {} +
 	@find . -name '*.pyc' -exec rm -f {} +
