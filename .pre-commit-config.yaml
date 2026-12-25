@@ -3,16 +3,28 @@ default_language_version:
   python: python3.10
 
 repos:
+  - repo: meta
+    hooks:
+      - id: check-useless-excludes
+      - id: check-hooks-apply
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      - id: check-docstring-first
       - id: check-merge-conflict
       - id: debug-statements
       - id: double-quote-string-fixer
       - id: check-toml
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: check-case-conflict
+      - id: check-symlinks
+        always_run: true
+      - id: check-json
       - id: detect-private-key
   - repo: https://github.com/crate-ci/typos
-    rev: v1.39.1
+    rev: v1.53.0
     hooks:
       - id: typos
   - repo: https://github.com/PyCQA/docformatter
@@ -31,7 +43,7 @@ repos:
           - '119'
         language: python
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: v0.4.2
+    rev: v0.4.4
     hooks:
       - id: rumdl
         args: [--fix]
@@ -42,7 +54,6 @@ repos:
         entry: make lint
         language: system
         files: \.pyi?$
-        exclude: '.*/migrations/.*\.py$'
       - id: py-format
         name: Formatting python
         entry: make format
