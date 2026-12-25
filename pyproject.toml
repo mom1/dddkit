@@ -61,6 +61,7 @@ default-groups = ["dev", "lint"]
 
 [dependency-groups]
 dev = [
+  "dishka==1.10.1",
   "pytest==9.*",
   "pytest-sugar==1.1.*",
   "pytest-cov==7.0.*",

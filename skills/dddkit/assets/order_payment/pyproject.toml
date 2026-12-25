@@ -1,0 +1,87 @@
+[project]
+name = "order-payment"
+version = "0.1.0"
+requires-python = ">=3.10"
+# DDDKit comes from the matching checkout until the typed runners are released.
+dependencies = ["pydantic>=2", "dishka==1.10.1", "typing-extensions>=4.12"]
+
+[dependency-groups]
+dev = [
+  "pytest==9.0.*",
+  "pytest-asyncio==1.5.*",
+  # pytest-bdd 8.1 reads the fixture registry removed in pytest 9.2.
+  "pytest-bdd==8.1.*",
+  "pytest-mock==3.17.*",
+  "polyfactory==2.22.*",
+  "pytest-cov==7.0.*",
+  "basedpyright==1.40.*",
+  "ruff==0.17.*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-config --strict-markers -W error"
+
+[tool.coverage.run]
+branch = true
+source = ["app", "alternatives"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+fix = false
+unsafe-fixes = false
+extend-exclude = [".worktrees"]
+force-exclude = true
+
+[tool.ruff.lint]
+fixable = ["ALL"]
+explicit-preview-rules = true
+preview = true
+extend-select = [
+  "A", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206",
+  "ASYNC", "B", "C4", "C90", "D", "DTZ", "E", "ERA", "F", "FLY",
+  "FURB129", "FURB169", "G", "I", "ISC", "N", "PERF", "PGH", "PIE",
+  "PL", "PT", "PTH", "PYI", "Q", "RET", "RSE", "RUF", "S", "SIM",
+  "SLOT", "T20", "TID", "TRY", "UP", "W", "FURB110",
+  # Opt in to individual preview rules.
+  "B909", "FURB142", "FURB148",
+]
+extend-ignore = [
+  "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",
+  "D203", "D213", "D301", "D401", "D413",
+  "E203", "G004", "N818", "PLR0913", "RET501", "RET502", "RET503",
+  "RUF001", "RUF002", "RUF003", "RUF012", "S104", "S105", "S608",
+  "SIM105", "TRY003", "B018", "N999",
+  # Rules that conflict with the formatter.
+  "W191", "E111", "E114", "E117", "D206", "D300",
+  "Q000", "Q001", "Q002", "Q003", "COM812", "COM819", "ISC001", "ISC002",
+]
+logger-objects = ["logger"]
+mccabe = { max-complexity = 8 }
+flake8-quotes = { inline-quotes = "single" }
+flake8-builtins = { builtins-ignorelist = ["id", "type", "help", "open", "all", "format"] }
+pydocstyle = { convention = "google" }
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-local-folder = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+"app/__main__.py" = ["T201"]
+"alternatives/draft/__main__.py" = ["T201"]
+"tests/**/*.py" = ["S101", "S106", "S311", "S603", "PLR2004", "ANN", "RUF018"]
+"**/__init__.py" = ["F401", "F403"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.basedpyright]
+pythonVersion = "3.10"
+include = ["app", "alternatives", "tests"]

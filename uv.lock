@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 
 [[package]]
@@ -160,6 +160,7 @@ toml = [
 [[package]]
 name = "dddkit"
 source = { editable = "." }
+default-groups = ["dev", "lint"]
 dependencies = [
     { name = "typing-extensions" },
 ]
@@ -178,6 +179,7 @@ pydantic = [
 [package.dev-dependencies]
 dev = [
     { name = "coverage" },
+    { name = "dishka" },
     { name = "funlog" },
     { name = "polyfactory" },
     { name = "pytest" },
@@ -205,6 +207,7 @@ provides-extras = ["aioprometheus", "prometheus", "pydantic"]
 [package.metadata.requires-dev]
 dev = [
     { name = "coverage", specifier = "==7.12.*" },
+    { name = "dishka", specifier = "==1.10.1" },
     { name = "funlog", specifier = "==0.2.*" },
     { name = "polyfactory", specifier = ">=2.0.0" },
     { name = "pytest", specifier = "==9.*" },
@@ -221,11 +224,23 @@ lint = [
 ]
 
 [[package]]
+name = "dishka"
+version = "1.10.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "exceptiongroup", marker = "python_full_version < '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/97/da/b75b5fe665d16725e1d46e291c8dd4b0ed1731c7964f41087fda92f03d40/dishka-1.10.1.tar.gz", hash = "sha256:51fb624b9acc948b90f57128460061d1f3a1780121fe1c7d14c565e8bbff2083", size = 282008, upload-time = "2026-04-25T12:07:57.587Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2c/08/dd3259a319ba45c48d975caf237c830c7873a203288cb4ab186cc5bef585/dishka-1.10.1-py3-none-any.whl", hash = "sha256:84f40c1115eb391ce3fb558fd7946c5bcaf6361c35b77b7a185b7697a5720ec7", size = 120062, upload-time = "2026-04-25T12:07:59.153Z" },
+]
+
+[[package]]
 name = "exceptiongroup"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0b/9f/a65090624ecf468cdca03533906e7c69ed7588582240cfe7cc9e770b50eb/exceptiongroup-1.3.0.tar.gz", hash = "sha256:b241f5885f560bc56a59ee63ca4c6a8bfa46ae4ad651af316d4e81817bb9fd88", size = 29749, upload-time = "2025-05-10T17:42:51.123Z" }
 wheels = [
