@@ -32,6 +32,7 @@ Kit for using DDD (Domain-Driven Design) tactical patterns in Python.
   - [Prerequisites](#prerequisites)
   - [Installing dddkit](#installing-dddkit)
   - [For Development](#for-development)
+- [Agent Skill](#agent-skill)
 - [Usage](#usage)
   - [Basic Usage](#basic-usage)
     - [Using dataclasses implementation](#using-dataclasses-implementation)
@@ -121,6 +122,12 @@ cd dddkit
 # Install dependencies
 make install
 ```
+
+## Agent Skill
+
+Use the [DDDKit agent skill](skills/README.md) with Claude Code, Codex, or Hermes to design and implement
+tactical DDD models and business processes. The same portable skill covers aggregate boundaries, invariants,
+repositories, domain events, and Stories, with executable dataclasses and Pydantic examples.
 
 ## Usage
 
