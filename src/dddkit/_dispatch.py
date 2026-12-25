@@ -28,7 +28,7 @@ def require_sync(result: object) -> None:
 def _discard_thread_result(worker: Future[object]) -> None:
     try:
         result = worker.result()
-    except BaseException:
+    except BaseException:  # noqa: BLE001
         # Retrieve late failures without replacing the cancellation already delivered to the publisher.
         return
     _close_unstarted_coroutine(result)

@@ -370,7 +370,7 @@ def draft(example: ModuleType, sql_orders: Any) -> Any:
 
 
 def test_outward_event_reaches_both_subscribers_after_commit(
-    draft: Any, connection: Connection, sql_orders: Any, changes: ModuleType, broker: Any, received: list[Any]
+    *, draft: Any, connection: Connection, sql_orders: Any, changes: ModuleType, broker: Any, received: list[Any]
 ) -> None:
     observed: list[Any] = []
     original_stamp = draft.modified_at

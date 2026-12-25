@@ -28,7 +28,7 @@ RUN_NESTED_PYTEST = dedent("""
 def test_example_contracts_use_checkout_dddkit(order_payment_project: Path) -> None:
     env = {name: environ[name] for name in ('SYSTEMROOT', 'TMPDIR', 'TEMP', 'TMP') if name in environ}
     env.update(PYTHONPATH=str(REPO / 'src'), PYTHONDONTWRITEBYTECODE='1', PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
-    result = run(
+    result = run(  # noqa: S603 - Fixed pytest arguments and the current Python interpreter.
         args=[
             executable,
             '-B',

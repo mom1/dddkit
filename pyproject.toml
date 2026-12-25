@@ -62,19 +62,18 @@ default-groups = ["dev", "lint"]
 [dependency-groups]
 dev = [
   "dishka==1.10.1",
-  "pytest==9.*",
+  "pytest==9.2.*",
   "pytest-sugar==1.1.*",
-  "pytest-cov==7.0.*",
-  "pytest-mock==3.15.*",
-  "pytest-asyncio==1.3.*",
-  "pytest-max-warnings==0.1.*",
-  "coverage==7.12.*",
-  "rich==14.2.*",
+  "pytest-cov==7.1.*",
+  "pytest-mock==3.17.*",
+  "pytest-asyncio==1.5.*",
+  "coverage==7.16.*",
+  "rich==15.0.*",
   "funlog==0.2.*",
   "polyfactory>=2.0.0",
 ]
 lint = [
-  "ruff==0.14.*",
+  "ruff==0.17.*",
   "ty==1.5.*"
 ]
 
@@ -123,6 +122,7 @@ target-version = "py310"
 line-length = 120
 fix = true
 unsafe-fixes = true
+force-exclude = true
 extend-exclude = [
   ".hypothesis",
   ".pytest_cache",
@@ -150,7 +150,6 @@ extend-select = [
   "C4",      # flake8-comprehensions
   "C90",     # mccabe
   "D",       # pydocstyle
-  "DJ",      # flake8-django
   "DTZ",     # flake8-datetimez
   "E",       # pycodestyle Error
   "ERA",     # eradicate
@@ -191,6 +190,7 @@ extend-select = [
 ]
 
 extend-ignore = [
+  "DJ",       # flake8-django
   "D100",     # Missing docstring in public module
   "D101",     # Missing docstring in public class
   "D102",     # Missing docstring in public method
@@ -204,7 +204,6 @@ extend-ignore = [
   "D301",     # Use r""" if any backslashes in a docstring
   "D401",     # The First line of docstring should be in imperative mood
   "D413",     # Missing blank line after last section ("{name}")
-  "DJ012",    # django-unordered-body-content-in-model
   "E203",     # Whitespace around slice operators
   "G004",     # logging-f-string
   "PLR0913",  # too-many-arguments
@@ -216,11 +215,11 @@ extend-ignore = [
   "RUF003",   # ambiguous-unicode-character-comment
   "RUF012",   # Mutable class attributes should be annotated with typing.ClassVar
   "S105",     # hardcoded-password-string
-  "S110",     # try-except-pass detected, consider logging the exception. TODO: Discuss enabling this rule.
   "S608",     # hardcoded-sql-expression
   "SIM105",   # Use contextlib.suppress({exception}) instead of try-except-pass
   "TRY003",   # raise-vanilla-args. TODO: Discuss enabling this rule.
   "S610",     # django-extra
+  "S611",     # django-raw-sql
   # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
   "W191",     # tab-indentation
   "E111",     # indentation-with-invalid-multiple

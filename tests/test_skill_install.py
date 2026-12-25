@@ -137,6 +137,7 @@ def test_refresh_preserves_previous_snapshot(install: Callable[[], None], home: 
     ],
 )
 def test_interrupted_refresh_keeps_a_working_snapshot(
+    *,
     install: Callable[[], None],
     home: Path,
     monkeypatch: pytest.MonkeyPatch,
