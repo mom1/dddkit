@@ -6,11 +6,11 @@ not execute SQL, call an ORM, publish events or commit.
 
 Separate **what changed** from **how to write it**. For a quantity change, the plan might identify a line to update
 or request replacement of the order snapshot. Both start from the same aggregate operation. An empty plan has
-neither writes nor messages. A message-only plan still needs a delivery policy.
+neither writes nor messages. A [message-only plan](events.md) still needs a delivery policy.
 
 ## Responsibility and lifecycle
 
-Keep the fold synchronous and free of I/O. Pass the completed plan to the repository, which
+Keep the fold synchronous and free of I/O. Pass the completed plan to the [repository](repositories.md), which
 coordinates the write with its DAO. Keep `await` outside the handler context.
 
 Subclass `ChangesHandler[Order, OrderChanges[DomainEvent]]` from the same model family as the aggregate:
@@ -48,6 +48,8 @@ part of the plan before the DAO sees it. Test sequential saves and cleanup after
 
 **Translation is not persistence.** Fold the original aggregate. Do not copy it just to keep pending events or
 clear them again after saving. Discard the instance on a failed fold or write.
+See [process recovery](processes.md#follow-the-outcome-through-failure)
+for when to replay the process and when folding a copy is an alternative.
 
 ## Combine changes before writing
 
@@ -60,6 +62,40 @@ supersedes a pending quantity update. Keep any required audit records or notific
 Test these sequences in one save. A new event that changes an existing field should not need a repository branch.
 
 ## Map order changes
+
+The [cart handler](../assets/order_payment/app/order/infrastructure/persistence/cart/changes_handler.py)
+returns `CartWrite` with net item edits and the full history. Both handlers inherit `ChangesHandler.__call__`.
+It reads the result fields after dispatch, so properties can combine repeated edits into one row per product. The
+[order handler](../assets/order_payment/app/order/infrastructure/persistence/order/changes_handler.py)
+returns `OrderWrite` with order rows and outbox entries. Only `Order.Created` can supply the root row for a new order.
+It also supplies the final line quantities. Later events can update a stored order, but cannot create one.
+The repository adds the expected source cart stamp without scanning the events or inferring creation from line rows.
+Checkout folds only the order's changes, not the source cart.
+Outbox entries are data in the write plan: the DAO commits them with the relevant aggregate changes;
+the worker handles delivery. With no pending events on a saved cart, the repository uses `CartWrite.check_version`
+to verify that the cart is still current without writing rows. The repository skips an unchanged order.
+The handler consumes the original events when building the plan. The repository applies the new stamp
+only after the DAO succeeds. An empty event list does not prove that the write committed.
+
+### Type the write plan for each aggregate
+
+- [CartWrite](../assets/order_payment/app/order/infrastructure/persistence/cart/records.py) carries item additions,
+  updates, removal keys and history. `CartRecord` includes `checked_out` for reads only. The DAO derives it
+  from the order lookup; it is absent from `StoredCart`.
+- [OrderWrite](../assets/order_payment/app/order/infrastructure/persistence/order/records.py) carries new lines,
+  quantity updates and outbox entries. A new line needs the agreed price and requested quantity. A quantity
+  update needs neither. `OrderRecord` keeps the full lines for restoration.
+
+Use a `TypedDict` for each set of named SQL parameters. The type checker can catch an insertion missing a price
+or a cart plan passed to the order DAO. It cannot verify SQL placeholders or validate runtime data. Exercise the
+bindings against SQLite and validate the restored aggregate in the mapper.
+
+Check ownership before applying a plan. Two valid IDs can still refer to different carts. Both DAO implementations
+reject a row whose `cart_id` or `order_id` differs from the root, including history and outbox rows. On the first
+cart save, require a matching creation event and check that the planned inserts reproduce the cart's contents.
+Otherwise a cart built without recording its item changes could be saved as empty.
+
+### Saved-draft line fold
 
 [OrderChangesHandler](../assets/order_payment/alternatives/draft/order/infrastructure/persistence/order/changes_handler.py)
 maps the root's events to `OrderChanges`:
@@ -105,12 +141,12 @@ when ordering permits. Compose smaller folds for independent parts, not separate
 ## Outward facts
 
 In the draft alternative, the confirmation contains a frozen price total, currency and ID. During the fold, create a local
-OrderConfirmed with the original `OrderId`, not a total recalculated from current lines after the Story.
+[OrderConfirmed](events.md) with the original `OrderId`, not a total recalculated from current lines after the Story.
 The repository passes the order parameters to the DAO even when `domain_events` is empty. After a successful write
 it publishes the events in order, without branching on their types. Order can forward each fact or
-translate it. If publication fails, later events are not attempted; the write
+[translate it](events.md#in-process-contract). If publication fails, later events are not attempted; the write
 remains committed. This is best-effort delivery, not an outbox.
 
 Test that two line additions survive the fold, that only confirmation produces a notification and that an unchanged
 order produces an empty plan. Check results after context exit, handler reuse and unknown events. Test
-rollback and delivery recovery at their own boundaries.
+[rollback and delivery recovery](processes.md#follow-the-outcome-through-failure) at their own boundaries.
