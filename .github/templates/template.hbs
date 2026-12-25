@@ -1,6 +1,8 @@
+{{#if nextRelease}}
 ## v{{nextRelease.version}} ({{datetime "UTC:yyyy-mm-dd"}})
 
-{{#each (sections commits) as |section| }}
+{{/if}}
+{{#each sections as |section| }}
 ### {{section.label}}
 {{#each section.commits}}
 {{> commitTemplate is_dep=section.is_dep}}

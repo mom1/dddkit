@@ -95,8 +95,12 @@ source = "uv-dynamic-versioning"
 
 [tool.uv-dynamic-versioning]
 vcs = "git"
+pattern = '^v(?P<base>(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2})$'
 style = "pep440"
 bump = true
+
+[tool.hatch.build]
+exclude = ["**/AGENTS.md", "/skills"]
 
 [tool.hatch.build.targets.wheel]
 # The source location for the package.

@@ -129,6 +129,11 @@ Use the [DDDKit agent skill](skills/README.md) with Claude Code, Codex, or Herme
 tactical DDD models and business processes. The same portable skill covers aggregate boundaries, invariants,
 repositories, domain events, and Stories, with executable dataclasses and Pydantic examples.
 
+Install the skill separately from the Python library. Once the skill is on `main`, use
+`npx skills@1.11.0 add mom1/dddkit -s dddkit --project` for the current source, which can be ahead of a release.
+See [installation and updates](skills/README.md#choose-a-version) for a pinned tag or a ZIP without Node.js,
+and [release guidance](skills/README.md#release-and-recovery) for maintainers.
+
 ## Usage
 
 ### Basic Usage
