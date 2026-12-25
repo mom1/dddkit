@@ -71,12 +71,12 @@ class BasketFactory(ModelFactory[Basket]):
     @override
     def get_provider_map(cls) -> dict[type, Callable[[], Any]]:
         providers = super().get_provider_map()
-        providers[BasketId] = lambda: cast(BasketId, uuid4())
+        providers[BasketId] = lambda: cast('BasketId', uuid4())
         return providers
 
     @classmethod
     def created(cls, basket_id: BasketId | None = None) -> Basket:
-        return Basket.new(basket_id=basket_id or cast(BasketId, uuid4()))
+        return Basket.new(basket_id=basket_id or cast('BasketId', uuid4()))
 
 
 @pytest.fixture

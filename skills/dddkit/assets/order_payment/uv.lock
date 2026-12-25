@@ -531,7 +531,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dishka", specifier = "==1.10.1" },
+    { name = "dishka", specifier = "==1.10.*" },
     { name = "pydantic", specifier = ">=2" },
     { name = "typing-extensions", specifier = ">=4.12" },
 ]

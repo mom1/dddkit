@@ -40,7 +40,7 @@ class Transport:
             (recipient, source, payload),
         )
         cursor = self.db.execute('SELECT payload FROM messages WHERE recipient = ? AND source = ?', (recipient, source))
-        stored = cast(tuple[str], cursor.fetchone())
+        stored = cast('tuple[str]', cursor.fetchone())
         if stored[0] != payload:
             raise ValueError('Conflicting message for the same source')
 

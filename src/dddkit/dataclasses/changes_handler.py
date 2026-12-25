@@ -12,10 +12,10 @@ Example:
         ...
 
     class Result(NamedTuple):
-        created_fields: dict[str, Any] = {}
-        updated_fields: dict[str, Any] = {}
-        deleted_id: list[BasketId] = []
-        domain_events: list[AggregateEvent] = []
+        created_fields: dict[str, Any]
+        updated_fields: dict[str, Any]
+        deleted_id: list[BasketId]
+        domain_events: list[AggregateEvent]
 
     class BasketChangesHandler(ChangesHandler[Basket, Result]):
         _slots__ = ('created_fields', 'updated_fields', 'deleted_id', 'domain_events')

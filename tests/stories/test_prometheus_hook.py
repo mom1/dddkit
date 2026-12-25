@@ -21,7 +21,7 @@ STEP_METRIC = 'test_stories_step_executions_latency_ms'
 
 @pytest.fixture(params=[pytest.param({}, id='name and prefix'), pytest.param({'node': 'pod1'}, id='with labels')])
 def extra_labels(request: pytest.FixtureRequest) -> dict[str, str]:
-    return cast(dict[str, str], request.param).copy()
+    return cast('dict[str, str]', request.param).copy()
 
 
 def set_duration(_: StoryExecutionContext, step: StepExecutionInfo) -> None:

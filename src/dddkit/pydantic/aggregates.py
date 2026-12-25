@@ -40,7 +40,7 @@ import zoneinfo
 from datetime import datetime
 from typing import ClassVar, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 A = TypeVar('A', bound='Aggregate')
 
@@ -67,7 +67,7 @@ class Aggregate(BaseModel):
     * Has repository.
     """
 
-    _events: list[AggregateEvent] = []
+    _events: list[AggregateEvent] = PrivateAttr(default_factory=list)
     model_config: ClassVar[ConfigDict] = ConfigDict(from_attributes=True, validate_assignment=True)
 
     def get_events(self) -> list[AggregateEvent]:

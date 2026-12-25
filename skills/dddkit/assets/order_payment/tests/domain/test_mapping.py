@@ -24,7 +24,7 @@ def order_row(price: str = '62.75', *, order_id: str = 'order-1') -> Row:
     with closing(connect(':memory:')) as db:
         db.row_factory = Row
         return cast(
-            Row,
+            'Row',
             db.execute(
                 """SELECT ? AS order_id, 1 AS confirmed, ? AS modified_at,
                           'book' AS product_id, 2 AS quantity, ? AS price""",
