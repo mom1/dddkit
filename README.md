@@ -606,7 +606,7 @@ The `PrometheusMetricsHook` from the `dddkit.stories.prometheus` module uses the
 
 ```python
 from dataclasses import dataclass
-from dddkit.stories import I, Story, inject_hooks
+from dddkit.stories import ExecutionTimeTracker, I, StatusTracker, Story, inject_hooks
 from dddkit.stories.prometheus import PrometheusMetricsHook
 from types import SimpleNamespace
 
@@ -641,7 +641,7 @@ prometheus_hook = PrometheusMetricsHook(
 )
 
 # Inject the hook into your story class
-inject_hooks(MonitoredStory, hooks=[prometheus_hook])
+inject_hooks(MonitoredStory, hooks=[StatusTracker(), ExecutionTimeTracker(), prometheus_hook])
 
 # Execute the story
 story = MonitoredStory()
@@ -664,11 +664,14 @@ The standard PrometheusMetricsHook class accepts the following configuration par
 The `PrometheusMetricsHook` from the `dddkit.stories.aioprometheus` module uses the `aioprometheus` library and is more
 suitable for asynchronous applications.
 
+Register `StatusTracker` and `ExecutionTimeTracker` before the metrics hook. The first marks an early failure;
+the second measures each step. The story histogram records the total duration of the executed steps once.
+
 #### Usage
 
 ```python
 from dataclasses import dataclass
-from dddkit.stories import I, Story, inject_hooks
+from dddkit.stories import ExecutionTimeTracker, I, StatusTracker, Story, inject_hooks
 from dddkit.stories.aioprometheus import PrometheusMetricsHook
 from types import SimpleNamespace
 
@@ -703,7 +706,7 @@ prometheus_hook = PrometheusMetricsHook(
 )
 
 # Inject the hook into your story class
-inject_hooks(AsyncMonitoredStory, hooks=[prometheus_hook])
+inject_hooks(AsyncMonitoredStory, hooks=[StatusTracker(), ExecutionTimeTracker(), prometheus_hook])
 
 # Execute the story
 story = AsyncMonitoredStory()
