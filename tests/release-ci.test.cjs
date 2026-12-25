@@ -26,12 +26,16 @@ test('GitHub release, package download and PyPI publication have separate privil
         ['release', {contents: 'write'}],
         ['publish-pypi', {'id-token': 'write'}],
     ])
-    assert.deepEqual(check.permissions, {contents: 'read'})
+    assert.deepEqual(check.permissions, {contents: 'read', attestations: 'read'})
     assert.equal(publish.needs, 'check-pypi')
     assert.equal(publish.environment, 'pypi')
     assert.equal(publish.steps.some(step => step.uses?.startsWith('actions/checkout@')), false)
     assert.deepEqual(check.outputs, {artifact: '${{ steps.bundle.outputs.artifact-id }}'})
     const upload = check.steps.find(step => step.id === 'bundle')
+    const verify = check.steps.find(step => step.id === 'distributions')
+    assert.ok(check.steps.indexOf(verify) < check.steps.indexOf(upload))
+    assert.equal(verify['continue-on-error'], undefined)
+    assert.equal(upload.if, undefined)
     assert.match(upload.uses, /^actions\/upload-artifact@/)
     assert.equal(upload.with['if-no-files-found'], 'error')
     const download = publish.steps.find(step => step.uses?.startsWith('actions/download-artifact@'))
@@ -146,6 +150,14 @@ const stubGitAndGh = String.raw`
         case "$*" in
             'release view v1.2.3 --repo fixture/dddkit --json tagName,isDraft,isPrerelease,publishedAt')
                 printf '%s\n' "$RELEASE" ;;
+            'release verify v1.2.3 --repo fixture/dddkit')
+                printf 'verify release\n'
+                [[ $REJECT != release ]] ;;
+            "release verify-asset v1.2.3 $RUNNER_TEMP/pypi-dist/"*" --repo fixture/dddkit")
+                [[ -s "$4" ]] || return 92
+                name=$(basename "$4")
+                printf 'verify %s\n' "$name"
+                [[ $REJECT != "$name" ]] ;;
             "release download v1.2.3 --repo fixture/dddkit --dir $RUNNER_TEMP/pypi-dist --pattern dddkit-1.2.3-py3-none-any.whl --pattern dddkit-1.2.3.tar.gz")
                 printf 'download\n'
                 for name in $ASSET_NAMES; do printf 'fixture' > "$RUNNER_TEMP/pypi-dist/$name"; done ;;
@@ -157,6 +169,11 @@ const stubGitAndGh = String.raw`
 for (const [scenario, overrides, metadata, assets, expectDownload, expectSuccess] of [
     ['new library release', {}, {}, filenames, true, true],
     ['manual retry of a released library', {GITHUB_EVENT_NAME: 'workflow_dispatch', LIBRARY_SHA: ''}, {}, filenames, true, true],
+    ['missing release attestation', {REJECT: 'release'}, {}, filenames, false, false],
+    ['unverified wheel', {REJECT: filenames[0]}, {}, filenames, true, false],
+    ['unverified sdist', {REJECT: filenames[1]}, {}, filenames, true, false],
+    ['retry without attestation', {GITHUB_EVENT_NAME: 'workflow_dispatch', LIBRARY_SHA: '', REJECT: 'release'}, {}, filenames, false, false],
+    ['retry with a replaced wheel', {GITHUB_EVENT_NAME: 'workflow_dispatch', LIBRARY_SHA: '', REJECT: filenames[0]}, {}, filenames, true, false],
     ['manual retry of a skill', {GITHUB_EVENT_NAME: 'workflow_dispatch', LIBRARY_TAG: 'skills/dddkit/v1.2.3'}, {}, filenames, false, false],
     ['manual retry of a noncanonical tag', {GITHUB_EVENT_NAME: 'workflow_dispatch', LIBRARY_TAG: 'v01.2.3'}, {}, filenames, false, false],
     ['tag at a different release SHA', {LIBRARY_SHA: 'b'.repeat(40)}, {}, filenames, false, false],
@@ -179,12 +196,14 @@ for (const [scenario, overrides, metadata, assets, expectDownload, expectSuccess
             LIBRARY_SHA: sha, TAG_SHA: sha, ON_MAIN: 'yes', RUNNER_TEMP: dir,
             RELEASE: JSON.stringify({tagName: 'v1.2.3', isDraft: false, isPrerelease: false,
                 publishedAt: '2026-01-01T00:00:00Z', ...metadata}),
-            ASSET_NAMES: assets.join(' '), ...overrides,
+            ASSET_NAMES: assets.join(' '), REJECT: '', ...overrides,
         }, dir)
         if (overrides.LIBRARY_TAG) assert.doesNotMatch(result.stderr, /git rev-parse\n/)
         assert.equal(result.stdout.includes('download\n'), expectDownload, result.stderr)
         assert.equal(result.status === 0, expectSuccess, result.stderr)
+        if (overrides.REJECT) assert.ok(result.stdout.includes(`verify ${overrides.REJECT}\n`), result.stderr)
         if (expectSuccess) {
+            assert.deepEqual(result.stdout.trim().split('\n'), ['verify release', 'download', ...filenames.map(name => `verify ${name}`)])
             assert.deepEqual(readdirSync(join(dir, 'pypi-dist')).sort(), filenames)
         }
     })

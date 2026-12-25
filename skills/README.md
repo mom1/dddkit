@@ -218,7 +218,8 @@ Recovery is manual. Check `main`, the changelog, tags and GitHub Releases before
 even if the upload failed. In that case, finish the release from the tagged revision, not the current branch tip:
 a rerun may treat the tag as a completed release. Never move a tag or force-push.
 For a failed PyPI upload, dispatch [Release](../.github/workflows/release.yml) from `main` with the published
-library tag (`vX.Y.Z`).
+library tag (`vX.Y.Z`). Both automatic uploads and manual retries require a valid GitHub release attestation
+covering the wheel and sdist. Releases published without an attestation cannot be retried this way.
 Never dispatch from a historical tag or use a skill tag for PyPI.
 
 ## Format and installation references
