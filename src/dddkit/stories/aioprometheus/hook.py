@@ -8,7 +8,7 @@ from dddkit.stories._metrics import step_duration_ms, story_duration_ms
 from dddkit.stories.story import StepExecutionInfo, StoryExecutionContext
 
 try:
-    from aioprometheus import Histogram  # pyright: ignore[reportPrivateImportUsage]
+    from aioprometheus import Histogram
 except ImportError as e:  # pragma: no cover
     raise MissingDependencyError('aioprometheus', extra='aioprometheus') from e
 

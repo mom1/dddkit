@@ -2,7 +2,7 @@ class DDDKitError(Exception):
     """Base class for all DDDKit exceptions."""
 
 
-class MissingDependencyError(DDDKitError, ImportError):  # pyright: ignore[reportUnsafeMultipleInheritance]
+class MissingDependencyError(DDDKitError, ImportError):
     """Missing optional dependency.
 
     This exception is raised only when a module depends on a dependency that has not been installed.

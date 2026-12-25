@@ -1,20 +1,16 @@
+import sys
+import uuid
 from asyncio import get_running_loop
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import ClassVar, TypeAlias, TypeVar
-from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from dddkit._dispatch import dispatch, require_sync
 
-try:
-    from uuid import uuid7 as uuid_factory  # pyright: ignore[reportAttributeAccessIssue,reportUnknownVariableType]
-except ImportError:
-    from uuid import uuid4 as uuid_factory
-
-uuid_factory: Callable[[], UUID]
+uuid_factory: Callable[[], uuid.UUID] = uuid.uuid7 if sys.version_info >= (3, 14) else uuid.uuid4
 
 ET = TypeVar('ET', bound='DomainEvent')
 
@@ -28,7 +24,7 @@ class DomainEvent(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
     version: int = 1
-    id: UUID = Field(default_factory=uuid_factory)  # pyright: ignore[reportUnknownArgumentType]
+    id: uuid.UUID = Field(default_factory=uuid_factory)
     occurred_on: datetime = Field(default_factory=lambda: datetime.now(ZoneInfo('UTC')))
 
 
@@ -44,7 +40,7 @@ class EventBroker:
             get_running_loop()
             return self.async_publish(event)
         except RuntimeError:
-            return self.publish(event)  # pyright: ignore[reportReturnType]
+            return self.publish(event)  # ty: ignore[invalid-explicit-return]  # Sync outside an event loop.
 
     def subscribe(self, event_predicate: Predicate, subscriber: HandlerEvent) -> None:
         """Subscribe to events."""

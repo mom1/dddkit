@@ -71,7 +71,8 @@ class Steps:
 
 class _StoryType(type):
     @classmethod
-    def __prepare__(cls, name: str, bases: tuple[type, ...], **kwargs: Any) -> MutableMapping[Literal['I'], Steps]:  # pyright: ignore[reportImplicitOverride,reportIncompatibleMethodOverride]
+    @override
+    def __prepare__(cls, name: str, bases: tuple[type, ...], **kwargs: Any) -> MutableMapping[str, object]:
         return {'I': Steps()}
 
 
@@ -94,8 +95,8 @@ class Story(metaclass=_StoryType):
             get_running_loop()
         except RuntimeError:
             if self._has_hooks:
-                return self.__sync_call_with_hooks(state)  # pyright: ignore[reportReturnType]
-            return self.__sync_call(state)  # pyright: ignore[reportReturnType]
+                return self.__sync_call_with_hooks(state)  # ty: ignore[invalid-explicit-return]  # Sync outside an event loop.
+            return self.__sync_call(state)  # ty: ignore[invalid-explicit-return]  # Sync outside an event loop.
         if self._has_hooks:
             return self.__async_call_with_hooks(state)
         return self.__async_call(state)

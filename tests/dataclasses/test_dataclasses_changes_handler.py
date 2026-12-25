@@ -29,6 +29,7 @@ class BasketChangesHandler(ChangesHandler[Basket, Result]):
         self.domain_events: list[DomainEvent] = []
 
     @singledispatchmethod
+    @override
     def handle_changes(self, event: AggregateEvent, basket: Basket) -> None:
         raise NotImplementedError(f'Has no handler for event {event!r}')
 

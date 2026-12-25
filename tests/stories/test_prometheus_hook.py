@@ -5,8 +5,8 @@ from typing import cast
 
 import pytest
 from aioprometheus import (
-    REGISTRY as AIOREGISTRY,  # pyright: ignore[reportPrivateImportUsage]
-    Histogram as AIOHistogram,  # pyright: ignore[reportPrivateImportUsage]
+    REGISTRY as AIOREGISTRY,
+    Histogram as AIOHistogram,
 )
 from prometheus_client import REGISTRY, Histogram
 
@@ -62,15 +62,15 @@ class TestPrometheusMetricsHook:
     def test_hook_initialization(
         self, prometheus_hook: PrometheusMetricsHook, metrics: dict[str, Histogram], extra_labels: dict[str, str]
     ) -> None:
-        assert prometheus_hook._meta_key == 'test_stories_metrics'  # pyright: ignore[reportPrivateUsage]
-        assert prometheus_hook._metric_name == STORY_METRIC  # pyright: ignore[reportPrivateUsage]
+        assert prometheus_hook._meta_key == 'test_stories_metrics'
+        assert prometheus_hook._metric_name == STORY_METRIC
         assert set(metrics) == {STORY_METRIC, STEP_METRIC}
         story, steps = metrics[STORY_METRIC], metrics[STEP_METRIC]
         assert isinstance(story, Histogram)
         story_labels = ('service', 'story_name', 'status', *extra_labels)
         step_labels = ('service', 'story_name', 'step_name', 'status', *extra_labels)
-        assert story._labelnames == story_labels  # pyright: ignore[reportPrivateUsage,reportUnknownMemberType]
-        assert steps._labelnames == step_labels  # pyright: ignore[reportPrivateUsage,reportUnknownMemberType]
+        assert story._labelnames == story_labels
+        assert steps._labelnames == step_labels
 
     def test_hook_initialization_with_same_name(
         self, prometheus_hook: PrometheusMetricsHook, metrics: dict[str, Histogram], extra_labels: dict[str, str]
@@ -134,14 +134,14 @@ class TestAIOPrometheusMetricsHook:
     def test_hook_initialization(
         self, prometheus_hook: AIOPrometheusMetricsHook, metrics: dict[str, AIOHistogram], extra_labels: dict[str, str]
     ) -> None:
-        assert prometheus_hook._meta_key == 'test_stories_metrics'  # pyright: ignore[reportPrivateUsage]
-        assert prometheus_hook._metric_name == STORY_METRIC  # pyright: ignore[reportPrivateUsage]
+        assert prometheus_hook._meta_key == 'test_stories_metrics'
+        assert prometheus_hook._metric_name == STORY_METRIC
         assert set(metrics) == {STORY_METRIC, STEP_METRIC}
         story, steps = metrics[STORY_METRIC], metrics[STEP_METRIC]
         assert isinstance(story, AIOHistogram)
         expected = {'service': 'test', **extra_labels}
-        assert story.const_labels == expected  # pyright: ignore[reportUnknownMemberType]
-        assert steps.const_labels == expected  # pyright: ignore[reportUnknownMemberType]
+        assert story.const_labels == expected
+        assert steps.const_labels == expected
 
     def test_hook_initialization_with_same_name(
         self, prometheus_hook: AIOPrometheusMetricsHook, metrics: dict[str, AIOHistogram], extra_labels: dict[str, str]

@@ -16,7 +16,9 @@ from dddkit import dataclasses as dc, pydantic as pd
 
 @pytest.fixture(params=[dc, pd], ids=['dataclasses', 'pydantic'])
 def model(request: pytest.FixtureRequest) -> ModuleType:
-    return request.param
+    module = request.param
+    assert isinstance(module, ModuleType)
+    return module
 
 
 class StartPayment:
@@ -75,7 +77,7 @@ async def test_parallel_publish_delivers_async_callable_while_executor_is_busy(
 
 @pytest.mark.parametrize('parallel', [False, True])
 async def test_publish_propagates_failure_from_returned_future(model: ModuleType, parallel: bool) -> None:
-    failed: Future[None] = get_running_loop().create_future()
+    failed = Future[None]()
     failed.set_exception(ValueError('payment failed'))
 
     def start_payment(_: object) -> Awaitable[None]:
@@ -96,7 +98,7 @@ def test_sync_publish_rejects_async_subscriber(model: ModuleType) -> None:
 
 
 async def test_sync_publish_does_not_cancel_borrowed_future(model: ModuleType) -> None:
-    pending: Future[None] = get_running_loop().create_future()
+    pending = Future[None]()
     broker = model.EventBroker()
 
     def subscriber(_: object) -> Awaitable[None]:
@@ -160,7 +162,7 @@ async def test_cancelled_parallel_publish_closes_late_coroutine(model: ModuleTyp
 
 
 async def test_cancelled_parallel_publish_leaves_late_borrowed_future_pending(model: ModuleType) -> None:
-    pending: Future[None] = get_running_loop().create_future()
+    pending = Future[None]()
 
     await cancel_publication_before_subscriber_returns(model, lambda: pending)
 
@@ -168,7 +170,7 @@ async def test_cancelled_parallel_publish_leaves_late_borrowed_future_pending(mo
 
 
 async def test_cancelled_parallel_publish_does_not_close_a_started_coroutine(model: ModuleType) -> None:
-    pending: Future[None] = get_running_loop().create_future()
+    pending = Future[None]()
 
     async def deliver() -> None:
         await pending

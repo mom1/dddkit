@@ -107,8 +107,14 @@ def restores_pydantic(orders: SqliteRepository) -> TypeIs[SqliteOrders[pd.Order,
 @pytest.fixture
 def confirm_order(sqlite_orders: SqliteRepository) -> ConfirmOrderCall:
     if restores_pydantic(sqlite_orders):
-        return Call(ConfirmOrder(sqlite_orders))
-    return Call(SharedConfirmation(sqlite_orders))
+        run = Call(ConfirmOrder(sqlite_orders))
+    else:
+        run = Call(SharedConfirmation(sqlite_orders))
+
+    def confirm(*, order_id: pd.OrderId) -> Order:
+        return run(order_id=order_id)
+
+    return confirm
 
 
 @pytest.fixture

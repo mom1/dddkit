@@ -190,4 +190,4 @@ def test_when_invalid_hook_type_registered_then_raises_value_error():
         pass
 
     with pytest.raises(ValueError, match='Unknown hook type: fake'):
-        story.register_hook('fake', fake_hook)  # pyright: ignore[reportArgumentType]
+        story.register_hook('fake', fake_hook)  # ty: ignore[invalid-argument-type]  # Exercise runtime validation.

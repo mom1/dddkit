@@ -14,7 +14,7 @@ dev = [
   "pytest-mock==3.17.*",
   "polyfactory==2.22.*",
   "pytest-cov==7.0.*",
-  "basedpyright==1.40.*",
+  "ty==1.5.*",
   "ruff==0.17.*",
 ]
 
@@ -82,6 +82,13 @@ known-local-folder = ["."]
 [tool.ruff.format]
 quote-style = "single"
 
-[tool.basedpyright]
-pythonVersion = "3.10"
+[tool.ty.terminal]
+output-format = "concise"
+
+[tool.ty.rules]
+missing-override-decorator = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+
+[tool.ty.src]
 include = ["app", "alternatives", "tests"]
