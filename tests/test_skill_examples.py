@@ -59,7 +59,7 @@ def variant_id(model: ModelVariant) -> str:
     ids=variant_id,
 )
 def variant(request: pytest.FixtureRequest) -> ModelVariant:
-    return cast(ModelVariant, request.param)
+    return cast('ModelVariant', request.param)
 
 
 @pytest.fixture

@@ -16,9 +16,9 @@ def to_line(row: Row) -> Line | None:
     if row['product_id'] is None:
         return None
     return Line(
-        product_id=ProductId(cast(str, row['product_id'])),
-        quantity=Quantity(value=cast(int, row['quantity'])),
-        unit_price=Decimal(cast(str, row['price'])),
+        product_id=ProductId(cast('str', row['product_id'])),
+        quantity=Quantity(value=cast('int', row['quantity'])),
+        unit_price=Decimal(cast('str', row['price'])),
     )
 
 
@@ -43,10 +43,10 @@ def _(rows: list[Row]) -> Order:
             raise ValueError('Duplicate stored product')
         lines[line.product_id] = line
     return Order(
-        order_id=OrderId(cast(str, root['order_id'])),
-        confirmed=bool(cast(int, root['confirmed'])),
+        order_id=OrderId(cast('str', root['order_id'])),
+        confirmed=bool(cast('int', root['confirmed'])),
         lines=lines,
-        modified_at=datetime.fromisoformat(cast(str, root['modified_at'])),
+        modified_at=datetime.fromisoformat(cast('str', root['modified_at'])),
     )
 
 
@@ -57,8 +57,8 @@ def _(record: MemoryOrder) -> Order:
     lines = {
         ProductId(product): Line(
             product_id=ProductId(product),
-            quantity=Quantity(value=cast(int, row['quantity'])),
-            unit_price=Decimal(cast(str, row['price'])),
+            quantity=Quantity(value=cast('int', row['quantity'])),
+            unit_price=Decimal(cast('str', row['price'])),
         )
         for product, row in record['lines'].items()
     }

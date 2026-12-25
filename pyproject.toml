@@ -61,7 +61,7 @@ default-groups = ["dev", "lint"]
 
 [dependency-groups]
 dev = [
-  "dishka==1.10.1",
+  "dishka==1.10.*",
   "pytest==9.2.*",
   "pytest-sugar==1.1.*",
   "pytest-cov==7.1.*",
@@ -127,7 +127,6 @@ extend-exclude = [
   ".hypothesis",
   ".pytest_cache",
   ".gitlab",
-  ".github",
   ".vscode",
   "__pycache__",
   "docs/*",
@@ -175,6 +174,7 @@ extend-select = [
   "S",       # flake8-bandit
   "SIM",     # flake8-simplify
   "SLOT",    # flake8-slots
+  "TC006",   # Quote type expressions in cast().
   "T20",     # flake8-print
   "TID",     # flake8-tidy-imports
   "TRY",     # tryceratops
@@ -213,7 +213,6 @@ extend-ignore = [
   "RUF001",   # ambiguous-unicode-character-string
   "RUF002",   # ambiguous-unicode-character-docstring
   "RUF003",   # ambiguous-unicode-character-comment
-  "RUF012",   # Mutable class attributes should be annotated with typing.ClassVar
   "S105",     # hardcoded-password-string
   "S608",     # hardcoded-sql-expression
   "SIM105",   # Use contextlib.suppress({exception}) instead of try-except-pass

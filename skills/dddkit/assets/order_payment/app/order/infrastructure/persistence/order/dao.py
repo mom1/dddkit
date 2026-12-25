@@ -81,7 +81,7 @@ class OrderDAO(OrderStore):
     @override
     def orders(self) -> Iterator[list[Row]]:
         rows = fetch_rows(self._connection, _ORDER + ' ORDER BY o.order_id', ())
-        for _, group in groupby(rows, key=lambda row: cast(str, row['order_id'])):
+        for _, group in groupby(rows, key=lambda row: cast('str', row['order_id'])):
             yield list(group)
 
     @override
@@ -114,10 +114,10 @@ class OrderDAO(OrderStore):
         )
         return [
             OutboxRow(
-                event_id=cast(str, row['event_id']),
-                kind=cast(str, row['kind']),
-                order_id=cast(str, row['order_id']),
-                payload=cast(str, row['payload']),
+                event_id=cast('str', row['event_id']),
+                kind=cast('str', row['kind']),
+                order_id=cast('str', row['order_id']),
+                payload=cast('str', row['payload']),
             )
             for row in rows
         ]

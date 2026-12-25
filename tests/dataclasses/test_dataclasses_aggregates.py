@@ -23,7 +23,7 @@ def test_when_aggregate_created_directly_then_no_events(basket_factory: type[Bas
 def test_when_aggregate_modified_then_domain_event_added(basket_factory: type[BasketFactory]):
     """Changing aggregate state adds corresponding domain event."""
     basket = basket_factory.build()
-    new_id = cast(BasketId, uuid4())
+    new_id = cast('BasketId', uuid4())
 
     basket.change_id(new_id)
 

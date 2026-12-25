@@ -32,14 +32,14 @@ class Payment:
                 (request.reference, str(total.amount), total.currency.value),
             )
             cursor = self.transport.db.execute('SELECT amount, currency FROM holds WHERE id = ?', (request.reference,))
-            amount, currency = cast(tuple[str, str], cursor.fetchone())
+            amount, currency = cast('tuple[str, str]', cursor.fetchone())
             if Money(Decimal(amount), Currency(currency)) != total:
                 raise ValueError('Existing reservation has a different amount')
 
     @property
     def holds(self) -> list[PaymentRequest]:
         cursor = self.transport.db.execute('SELECT id, amount, currency FROM holds ORDER BY rowid')
-        rows = cast(list[tuple[str, str, str]], cursor.fetchall())
+        rows = cast('list[tuple[str, str, str]]', cursor.fetchall())
         return [
             PaymentRequest(OrderReference(key), Money(Decimal(amount), Currency(code))) for key, amount, code in rows
         ]

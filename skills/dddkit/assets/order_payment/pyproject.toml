@@ -3,7 +3,7 @@ name = "order-payment"
 version = "0.1.0"
 requires-python = ">=3.10"
 # DDDKit comes from the matching checkout until the typed runners are released.
-dependencies = ["pydantic>=2", "dishka==1.10.1", "typing-extensions>=4.12"]
+dependencies = ["pydantic>=2", "dishka==1.10.*", "typing-extensions>=4.12"]
 
 [dependency-groups]
 dev = [
@@ -48,7 +48,7 @@ extend-select = [
   "ASYNC", "B", "C4", "C90", "D", "DTZ", "E", "ERA", "F", "FLY",
   "FURB129", "FURB169", "G", "I", "ISC", "N", "PERF", "PGH", "PIE",
   "PL", "PT", "PTH", "PYI", "Q", "RET", "RSE", "RUF", "S", "SIM",
-  "SLOT", "T20", "TID", "TRY", "UP", "W", "FURB110",
+  "SLOT", "T20", "TC006", "TID", "TRY", "UP", "W", "FURB110",
   # Opt in to individual preview rules.
   "B909", "FURB142", "FURB148",
 ]
@@ -57,7 +57,7 @@ extend-ignore = [
   "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",
   "D203", "D213", "D301", "D401", "D413",
   "E203", "G004", "N818", "PLR0913", "RET501", "RET502", "RET503",
-  "RUF001", "RUF002", "RUF003", "RUF012", "S104", "S105", "S608",
+  "RUF001", "RUF002", "RUF003", "S104", "S105", "S608",
   "S610", "S611",  # Django ORM
   "SIM105", "TRY003", "B018", "N999",
   # Rules that conflict with the formatter.

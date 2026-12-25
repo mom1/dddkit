@@ -78,7 +78,7 @@ class Warehouse:
 
     def available(self, product: str) -> int:
         cursor = self.db.execute('SELECT COALESCE(SUM(qty), 0) FROM stock WHERE sku = ?', (product,))
-        return cast(tuple[int], cursor.fetchone())[0]
+        return cast('tuple[int]', cursor.fetchone())[0]
 
     def _claim(self, order_id: str) -> Counts:
         cursor = self.db.execute('SELECT items FROM claims WHERE id = ?', (order_id,))

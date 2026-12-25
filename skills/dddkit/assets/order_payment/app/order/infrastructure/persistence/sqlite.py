@@ -25,7 +25,7 @@ def transaction(db: Connection) -> Generator[Connection, None, None]:
 
 def fetch_rows(db: Connection, query: str, params: tuple[str | None, ...]) -> list[Row]:
     cursor = db.cursor()
-    cursor.row_factory = cast(Callable[..., Row], Row)
+    cursor.row_factory = cast('Callable[..., Row]', Row)
     return cast('list[Row]', cursor.execute(query, params).fetchall())
 
 

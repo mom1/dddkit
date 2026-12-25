@@ -58,12 +58,12 @@ class InMemoryOrderDAO(OrderStore[MemoryOrder]):
         key = order['order_id']
         lines.check_order(key)
         for row in lines.additions:
-            product = cast(str, row['product_id'])
+            product = cast('str', row['product_id'])
             if product in products:
                 raise SaveConflict(key)
             products[product] = row.copy()
         for row in lines.updates:
-            product = cast(str, row['product_id'])
+            product = cast('str', row['product_id'])
             if product not in products:
                 raise SaveConflict(key)
             updated = products[product].copy()
@@ -72,7 +72,7 @@ class InMemoryOrderDAO(OrderStore[MemoryOrder]):
                 updated['price'] = row['price']
             products[product] = updated
         for row in lines.removals:
-            if products.pop(cast(str, row['product_id']), None) is None:
+            if products.pop(cast('str', row['product_id']), None) is None:
                 raise SaveConflict(key)
         self._orders[key] = {
             'order_id': key,

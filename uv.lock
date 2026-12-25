@@ -227,7 +227,7 @@ provides-extras = ["aioprometheus", "prometheus", "pydantic"]
 [package.metadata.requires-dev]
 dev = [
     { name = "coverage", specifier = "==7.16.*" },
-    { name = "dishka", specifier = "==1.10.1" },
+    { name = "dishka", specifier = "==1.10.*" },
     { name = "funlog", specifier = "==0.2.*" },
     { name = "polyfactory", specifier = ">=2.0.0" },
     { name = "pytest", specifier = "==9.2.*" },

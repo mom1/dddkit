@@ -575,8 +575,8 @@ def test_store_does_not_commit_caller_transaction(bookstore_db: Connection) -> N
 
 @pytest.fixture(params=['sqlite', 'memory'])
 def repository(request: pytest.FixtureRequest) -> Repositories:
-    if cast(str, request.param) == 'sqlite':
-        return cast(Repositories, request.getfixturevalue('bookstore'))
+    if cast('str', request.param) == 'sqlite':
+        return cast('Repositories', request.getfixturevalue('bookstore'))
     return Repositories(MemoryStorage())
 
 

@@ -12,10 +12,10 @@ from .conftest import Basket, BasketChanged, BasketFactory, BasketId
 class ChangeResult(NamedTuple):
     """Result of processing basket changes."""
 
-    created_fields: dict[str, Any] = {}
-    updated_fields: dict[str, Any] = {}
-    deleted_id: list[BasketId] = []
-    domain_events: list[DomainEvent] = []
+    created_fields: dict[str, Any]
+    updated_fields: dict[str, Any]
+    deleted_id: list[BasketId]
+    domain_events: list[DomainEvent]
 
 
 class BasketChangesHandler(ChangesHandler[Basket, ChangeResult]):
@@ -65,7 +65,7 @@ def test_when_basket_id_changed_then_handler_records_update_and_emits_event(bask
     """ChangedId event results in recording update and emitting domain event."""
     basket = basket_factory.build()
     handler = BasketChangesHandler()
-    new_id = cast(BasketId, uuid4())
+    new_id = cast('BasketId', uuid4())
     basket.change_id(new_id)
 
     with handler as hc:
@@ -93,7 +93,7 @@ def test_given_multiple_events_when_handled_then_all_processed(basket_factory: t
     """Handler processes all pending events in aggregate."""
     basket = basket_factory.build()
     handler = BasketChangesHandler()
-    new_id = cast(BasketId, uuid4())
+    new_id = cast('BasketId', uuid4())
 
     basket.change_id(new_id)
     basket.delete()
@@ -110,7 +110,7 @@ def test_when_context_exits_then_handler_state_cleared(basket_factory: type[Bask
     """Handler state is cleared after context manager exits."""
     basket = basket_factory.build()
     handler = BasketChangesHandler()
-    basket.change_id(cast(BasketId, uuid4()))
+    basket.change_id(cast('BasketId', uuid4()))
 
     with handler as hc:
         hc(basket)
@@ -124,7 +124,7 @@ def test_given_cleared_events_when_handled_then_no_result(basket_factory: type[B
     """Aggregate with cleared events produces empty result."""
     basket = basket_factory.build()
     handler = BasketChangesHandler()
-    basket.change_id(cast(BasketId, uuid4()))
+    basket.change_id(cast('BasketId', uuid4()))
     basket.clear_events()
 
     with handler as hc:

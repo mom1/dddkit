@@ -67,13 +67,13 @@ class OrderDAO(OrderStore[list[Row]]):
     def load(self, key: str) -> list[Row] | None:
         cursor = self._connection.cursor()
         # The cursor stub types the factory input as Row, but SQLite passes a tuple.
-        cursor.row_factory = cast(Callable[..., Row], Row)
+        cursor.row_factory = cast('Callable[..., Row]', Row)
         _ = cursor.execute(
             """SELECT order_id, confirmed, modified_at, product_id, quantity, price FROM orders
                LEFT JOIN order_lines USING (order_id) WHERE order_id = ?""",
             (key,),
         )
-        return cast(list[Row], cursor.fetchall()) or None
+        return cast('list[Row]', cursor.fetchall()) or None
 
     @override
     def create(self, order: OrderParams, lines: LineWrites) -> None:
