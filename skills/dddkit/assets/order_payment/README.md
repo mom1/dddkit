@@ -9,7 +9,7 @@ DDDKit checkout. The lock supplies Pydantic, Dishka and the development tools,
 not DDDKit. Set `DDDKIT_ROOT` to the absolute path of the checkout before running these commands in the copy.
 No external service is required. On POSIX, the system time zone database must include `UTC` for event timestamps.
 Minimal images may need the system `tzdata` package. Start in the copy with an unactivated shell and no custom Python path.
-Tested with Python 3.13.7, Pydantic 2.14.4, Dishka 1.10.1, pytest 9.0.3 and pytest-bdd 8.1.0.
+Tested with Python 3.13.7, Pydantic 2.14.4, Dishka 1.10.1, pytest 9.2.0 and pytest-bdd 9.0.1.
 
 ```sh
 export UV_PYTHON=3.13
