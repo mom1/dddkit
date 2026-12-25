@@ -69,9 +69,9 @@ lint:
 	@echo "${INFO} Running ruff format... 🔧"
 	@uv run ruff format --check ${SRC_PATHS}
 	@echo "${OK} Ruff format complete ✨"
-	@echo "${INFO} Running basedpyright... 🌀"
-	@uv run basedpyright --stats ${SRC_PATHS}
-	@echo "${OK} Basedpyright complete ✨"
+	@echo "${INFO} Running ty... 🌀"
+	@uv run ty check --error-on-warning ${SRC_PATHS}
+	@echo "${OK} ty complete ✨"
 
 .PHONY: format
 fmt format: 										## Runs code formatting utilities

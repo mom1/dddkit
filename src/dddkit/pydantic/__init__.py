@@ -1,7 +1,7 @@
 from dddkit.exceptions import MissingDependencyError
 
 try:
-    import pydantic  # noqa: F401 # pyright: ignore[reportUnusedImport]
+    import pydantic  # noqa: F401
 except ImportError as e:  # pragma: no cover
     raise MissingDependencyError('pydantic', 'pydantic', 'pydantic') from e
 

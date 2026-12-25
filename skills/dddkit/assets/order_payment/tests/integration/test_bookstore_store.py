@@ -14,7 +14,7 @@ from uuid import UUID
 
 import pytest
 from dddkit.pydantic import AggregateEvent
-from typing_extensions import override
+from typing_extensions import Self, override
 
 from app.order import OrderPicked
 from app.order.domain import (
@@ -211,8 +211,8 @@ def test_cart_token_advances_when_clock_stops(bookstore: Repositories, monkeypat
     class FrozenClock(datetime):
         @classmethod
         @override
-        def now(cls, tz: tzinfo | None = None) -> datetime:
-            return NOW
+        def now(cls, tz: tzinfo | None = None) -> Self:
+            return cls.fromtimestamp(NOW.timestamp(), tz)
 
     monkeypatch.setattr(concurrency, 'datetime', FrozenClock)
     cart = ShoppingCart.new(ALICE)

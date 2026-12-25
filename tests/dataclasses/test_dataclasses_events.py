@@ -31,8 +31,8 @@ def test_given_non_matching_predicate_when_event_published_then_handler_not_call
     matching_handler = Mock()
     non_matching_handler = Mock()
 
-    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), matching_handler)  # pyright: ignore[reportUnknownArgumentType]
-    event_broker.subscribe(lambda e: False, non_matching_handler)  # pyright: ignore[reportUnknownArgumentType]
+    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), matching_handler)
+    event_broker.subscribe(lambda e: False, non_matching_handler)
 
     event_broker(event)
 
@@ -63,8 +63,8 @@ async def test_given_mixed_handlers_when_published_async_then_both_called(
     async_handler = Mock(return_value=asyncio.Future())
     async_handler.return_value.set_result(None)
 
-    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), sync_handler)  # pyright: ignore[reportUnknownArgumentType]
-    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), async_handler)  # pyright: ignore[reportUnknownArgumentType]
+    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), sync_handler)
+    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), async_handler)
 
     await event_broker(event)
 
@@ -87,8 +87,8 @@ async def test_given_parallel_mode_when_multiple_async_handlers_then_run_concurr
         await asyncio.sleep(0.05)
         execution_order.append('b')
 
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_a)  # pyright: ignore[reportUnknownArgumentType]
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_b)  # pyright: ignore[reportUnknownArgumentType]
+    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_a)
+    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_b)
 
     event = basket_changed_factory.build()
 
@@ -130,7 +130,7 @@ async def test_given_parallel_mode_with_sync_handler_then_executes_in_thread(
     """Sync handler executes in thread pool when parallel=True."""
     handler = Mock()
 
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), handler)  # pyright: ignore[reportUnknownArgumentType]
+    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), handler)
 
     event = basket_changed_factory.build()
 
@@ -148,8 +148,8 @@ async def test_given_multiple_matching_predicates_when_published_then_handler_ca
     event = basket_changed_factory.build()
     handler = Mock()
 
-    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), handler)  # pyright: ignore[reportUnknownArgumentType]
-    event_broker.subscribe(lambda e: hasattr(e, 'basket_id'), handler)  # pyright: ignore[reportUnknownArgumentType]
+    event_broker.subscribe(lambda e: isinstance(e, BasketChanged), handler)
+    event_broker.subscribe(lambda e: hasattr(e, 'basket_id'), handler)
 
     await event_broker(event)
 
@@ -166,11 +166,11 @@ async def test_given_unsubscribed_handler_when_event_published_then_handler_not_
     active_handler = Mock()
 
     def predicate(e: DomainEvent):
-        return isinstance(e, BasketChanged)  # pyright: ignore[reportUnknownVariableType,reportUnknownLambdaType]
+        return isinstance(e, BasketChanged)
 
-    event_broker.subscribe(predicate, unsubscribed_handler)  # pyright: ignore[reportUnknownArgumentType]
-    event_broker.subscribe(predicate, active_handler)  # pyright: ignore[reportUnknownArgumentType]
-    event_broker.unsubscribe(predicate, unsubscribed_handler)  # pyright: ignore[reportUnknownArgumentType]
+    event_broker.subscribe(predicate, unsubscribed_handler)
+    event_broker.subscribe(predicate, active_handler)
+    event_broker.unsubscribe(predicate, unsubscribed_handler)
 
     await event_broker(event)
 
@@ -183,9 +183,9 @@ def test_when_unsubscribe_from_nonexistent_predicate_then_no_error(event_broker:
     handler = Mock()
 
     def predicate(e: DomainEvent):
-        return isinstance(e, BasketChanged)  # pyright: ignore[reportUnknownVariableType,reportUnknownLambdaType]
+        return isinstance(e, BasketChanged)
 
-    event_broker.unsubscribe(predicate, handler)  # pyright: ignore[reportUnknownArgumentType]
+    event_broker.unsubscribe(predicate, handler)
 
 
 def test_given_no_handlers_match_when_published_then_raises_not_implemented(
@@ -207,7 +207,7 @@ def test_when_handler_registered_via_decorator_then_receives_events(
     received_events: list[BasketChanged] = []
 
     @event_broker.instance(BasketChanged)
-    def handler(event: BasketChanged) -> None:  # pyright: ignore[reportUnusedFunction]
+    def handler(event: BasketChanged) -> None:
         received_events.append(event)
 
     event = basket_changed_factory.build()
@@ -225,8 +225,8 @@ def test_when_handler_registered_via_register_decorator_then_receives_events(
     """@broker.register decorator registers handler correctly."""
     received_events: list[BasketChanged] = []
 
-    @event_broker.register(lambda e: isinstance(e, BasketChanged))  # pyright: ignore[reportUnknownArgumentType]
-    def handler(event: BasketChanged) -> None:  # pyright: ignore[reportUnusedFunction]
+    @event_broker.register(lambda e: isinstance(e, BasketChanged))
+    def handler(event: BasketChanged) -> None:
         received_events.append(event)
 
     event = basket_changed_factory.build()

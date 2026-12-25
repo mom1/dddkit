@@ -91,7 +91,7 @@ jobs:
           unset PYTEST_PLUGINS PYTEST_ADDOPTS PROMETHEUS_MULTIPROC_DIR prometheus_multiproc_dir
           uv run --no-sync ruff check --no-fix --no-cache src tests .github/publishing
           uv run --no-sync ruff format --check --no-cache src tests .github/publishing
-          uv run --no-sync basedpyright src tests
+          uv run --no-sync ty check --error-on-warning src tests
           uv run --no-sync pytest -W error
           uv run --no-sync pytest tests --cov=src --cov-branch --cov-fail-under=100 -W error
           uv build

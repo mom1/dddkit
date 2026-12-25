@@ -86,6 +86,7 @@ class OrderChangesHandler(ChangesHandler[Order, OrderChanges[DomainEvent]]):
         self._domain_events.clear()
 
     @singledispatchmethod
+    @override
     def handle_changes(self, event: AggregateEvent, _: Order) -> None:
         raise NotImplementedError(f'Unhandled change: {event!r}')
 

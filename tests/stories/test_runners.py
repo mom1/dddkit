@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from inspect import CORO_CLOSED, getcoroutinestate
 from types import CoroutineType, new_class
-from typing import Annotated, Generic, TypeVar
+from typing import Annotated, Any, Generic, TypeVar
 from warnings import catch_warnings
 
 import pytest
@@ -48,12 +48,12 @@ class PlaceOrder(Story):
 class ValidateQuantity(Story):
     I.accept
 
-    class State(BaseModel, Output[int]):  # pyright: ignore[reportUnsafeMultipleInheritance] - Output has no init
+    class State(BaseModel, Output[int]):  # Output has no init
         quantity: Input[int] = Field(ge=0)
         _accepted: Result[int] = PrivateAttr()
 
     def accept(self, state: State) -> None:
-        state._accepted = state.quantity  # pyright: ignore[reportPrivateUsage] - private Pydantic output
+        state._accepted = state.quantity  # private Pydantic output
 
 
 def test_output_reads_the_marked_field() -> None:
@@ -319,11 +319,11 @@ def test_call_rejects_async_story_override() -> None:
 
 
 def test_call_rejects_and_closes_coroutine_from_sync_story_wrapper() -> None:
-    coroutines: list[CoroutineType[object, object, None]] = []
+    coroutines: list[CoroutineType[Any, Any, None]] = []
 
     class WrappedCountItems(AsyncCountItems):
         @override
-        def __call__(self, state: object) -> CoroutineType[object, object, None]:
+        def __call__(self, state: object) -> CoroutineType[Any, Any, None]:
             coroutine = super().__call__(state)
             coroutines.append(coroutine)
             return coroutine

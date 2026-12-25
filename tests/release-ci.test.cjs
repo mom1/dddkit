@@ -108,7 +108,7 @@ test('release checks and publication use the same pinned Node tooling', () => {
     }
 })
 
-for (const stage of ['ruff check', 'ruff format', 'basedpyright', 'pytest -W', 'pytest tests --cov', 'build']) {
+for (const stage of ['ruff check', 'ruff format', 'ty check', 'pytest -W', 'pytest tests --cov', 'build']) {
     test(`failure of ${stage} stops the check script`, () => {
         const script = ci.jobs.test.steps.find(step => step.id === 'checks')?.run
         assert.ok(script)

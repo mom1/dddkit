@@ -11,7 +11,7 @@ _T = TypeVar('_T')
 
 
 def is_async_callable(callback: Callable[..., object]) -> bool:
-    return iscoroutinefunction(callback) or iscoroutinefunction(type(callback).__call__)
+    return iscoroutinefunction(callback) or bool(iscoroutinefunction(type(callback).__call__))
 
 
 def _close_unstarted_coroutine(result: object) -> None:

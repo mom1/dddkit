@@ -144,7 +144,7 @@ paths. Run these checks (the regular lint target may rewrite unrelated files):
 ```sh
 uv run --no-sync ruff check --no-fix --no-cache src tests
 uv run --no-sync ruff format --check --no-cache src tests
-uv run --no-sync basedpyright src tests
+uv run --no-sync ty check --error-on-warning src tests
 make test
 make coverage
 rumdl check --no-cache skills/README.md skills/dddkit skills/domain-discovery

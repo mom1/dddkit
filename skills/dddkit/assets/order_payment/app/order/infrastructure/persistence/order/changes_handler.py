@@ -50,6 +50,7 @@ class OrderChangesHandler(ChangesHandler[Order, OrderWrite]):
         ]
 
     @singledispatchmethod
+    @override
     def handle_changes(self, event: AggregateEvent, order: Order) -> None:
         raise NotImplementedError(f'Unmapped order event: {type(event).__name__}')
 

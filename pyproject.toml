@@ -75,7 +75,7 @@ dev = [
 ]
 lint = [
   "ruff==0.14.*",
-  "basedpyright==1.34.*"
+  "ty==1.5.*"
 ]
 
 # ---- Build system ----
@@ -283,34 +283,16 @@ known-local-folder = ["."]
 # https://docs.astral.sh/ruff/settings/#format
 quote-style = "single"
 
-[tool.basedpyright]
-# BasedPyright currently seems like the best type checker option, much faster
-# than mypy and with a good extension for VSCode/Cursor.
-# https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright
-# https://docs.basedpyright.com/latest/configuration/config-files/#sample-pyprojecttoml-file
+[tool.ty.terminal]
+output-format = "concise"
+
+[tool.ty.rules]
+missing-override-decorator = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+
+[tool.ty.src]
 include = ["src", "tests"]
-# By default BasedPyright is very strict, so you almost certainly want to disable
-# some of the rules.
-# First, these turn off warnings about (yes) how you ignore warnings:
-reportIgnoreCommentWithoutRule = false
-reportUnnecessaryTypeIgnoreComment = false
-# A few typically noisy warnings are next.
-# How many you enable is up to you. The first few are off by default, but you can
-# comment/uncomment these as desired:
-reportMissingTypeStubs = false
-reportUnusedCallResult = false
-reportAny = false
-reportExplicitAny = false
-reportImplicitStringConcatenation = false
-reportUnreachable = false
-# reportPrivateImportUsage = false
-# reportPrivateLocalImportUsage = false
-# reportMissingImports = false
-reportUnnecessaryIsInstance = false
-# reportUnknownVariableType = false
-# reportUnknownArgumentType = false
-reportUninitializedInstanceVariable = false
-reportUnusedParameter = false
 
 [tool.pytest.ini_options]
 python_files = ["*.py"]

@@ -9,7 +9,7 @@ Read only the entries relevant to the requested change:
 - Library, API, Python packaging and root library tests: read [library instructions](src/dddkit/AGENTS.md).
 - Skills, `tests/test_skill_*` and their fixtures in [conftest.py](tests/conftest.py): read
   [skill instructions](skills/AGENTS.md). For checkout API changes read both guides, even outside those directories.
-- Lint or test configuration: [pyproject.toml](pyproject.toml), sections `tool.ruff`, `tool.basedpyright`,
+- Lint or test configuration: [pyproject.toml](pyproject.toml), sections `tool.ruff`, `tool.ty`,
   `tool.pytest.ini_options` and `tool.coverage`; the corresponding targets in [Makefile](Makefile).
 - Releases, `tests/*.test.cjs` and PyPI checks: read [release.config.js](release.config.js),
   [product rules](.github/publishing/products.cjs), [bundle checks](.github/publishing/check-bundles.cjs) and
@@ -26,7 +26,7 @@ Read only the entries relevant to the requested change:
   do not introduce a pytest runtime dependency into `src/dddkit`.
 - Test behavior and failure cases, not coverage-only constructions. Model validation, immutability and serialization
   are valid contracts to test. Use existing fixtures/parametrization where useful; avoid `assert False`.
-- Fix type errors; use a narrow `# pyright: ignore[code]` with a reason only when necessary.
+- Fix type errors; use a narrow `# ty: ignore[code]` with a reason only when necessary.
   Broad rule suppression, lower quality thresholds or new coverage exclusions require approval.
 - If a commit is authorized, use gitmoji. Each product has its own version and release notes.
 
@@ -53,7 +53,7 @@ Normal pytest/coverage runs create caches, temporary files and reports; do not u
   ```sh
   uv run --no-sync --offline --no-cache ruff check --no-fix --no-cache src tests
   uv run --no-sync --offline --no-cache ruff format --check --no-cache src tests
-  PYTHONDONTWRITEBYTECODE=1 uv run --no-sync --offline --no-cache basedpyright --stats src tests
+  PYTHONDONTWRITEBYTECODE=1 uv run --no-sync --offline --no-cache ty check --error-on-warning src tests
   ```
 
   This replaces the mutating lint target, not its checks. Apply fixes only within the authorized scope.

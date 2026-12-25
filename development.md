@@ -77,12 +77,10 @@ extensions:
 
 - [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python)
 
-- [Based Pyright](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright)
-  for type checking. Note that this extension works with non-Microsoft VSCode forks like
-  Cursor.
+- [ty](https://marketplace.visualstudio.com/items?itemName=astral-sh.ty) for type checking.
 
 ## Documentation
 
 - [uv docs](https://docs.astral.sh/uv/)
 
-- [basedpyright docs](https://docs.basedpyright.com/latest/)
+- [ty docs](https://docs.astral.sh/ty/)

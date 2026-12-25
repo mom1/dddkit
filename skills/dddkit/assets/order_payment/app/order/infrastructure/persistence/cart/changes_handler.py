@@ -65,6 +65,7 @@ class CartChangesHandler(ChangesHandler[ShoppingCart, CartWrite]):
         ]
 
     @singledispatchmethod
+    @override
     def handle_changes(self, event: AggregateEvent, cart: ShoppingCart) -> None:
         raise NotImplementedError(f'Unmapped cart event: {type(event).__name__}')
 

@@ -306,7 +306,7 @@ in the external copy to exercise it.
 uv sync --locked
 .venv/bin/ruff check --no-fix --no-cache .
 .venv/bin/ruff format --check --no-cache .
-.venv/bin/basedpyright --pythonpath .venv/bin/python
+.venv/bin/ty check --error-on-warning --extra-search-path "$DDDKIT_ROOT/src"
 .venv/bin/python -m pytest --cov --cov-branch
 ```
 

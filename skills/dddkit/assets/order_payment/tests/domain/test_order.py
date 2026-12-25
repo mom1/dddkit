@@ -69,7 +69,7 @@ def test_nonfinite_price_does_not_change_order(order: Order) -> None:
     assert tuple(order.get_events()) == pending
 
 
-def test_lines_are_indexed_by_product_and_belong_to_one_order(order: S) -> None:
+def test_lines_are_indexed_by_product_and_belong_to_one_order(order: Order) -> None:
     other = type(order).new(OrderId('other'))
     add_book(order)
     assert list(order.lines) == ['book']
