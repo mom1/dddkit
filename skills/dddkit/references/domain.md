@@ -1,5 +1,15 @@
 # Find the owner of the rule
 
+Use when a command changes a domain object or you need to explain a rejection.
+In checkout, [ShoppingCart](../assets/order_payment/app/order/domain/cart/aggregate.py) owns edits.
+[CartOffer](../assets/order_payment/app/order/domain/cart/offer.py) captures one customer's cart, requested quantities,
+prices and availability. A missing product has no offer and counts as zero available. Reject duplicate products or
+an offer that does not match the submitted cart. An offer is not a reservation.
+[Order](../assets/order_payment/app/order/domain/order/aggregate.py) preserves requested quantities and prices and
+applies reservation and picking counts. [CheckoutAttempt](../assets/order_payment/app/order/application/order/checkout.py)
+reads the cart and creates an order without changing the cart. An [existing order for that cart ID](repeat-order.md#why-checkout-only-writes-the-order)
+makes the cart no longer current. Neither root decides how the warehouse claims stock or how Payment holds funds.
+
 ## Identity and change
 
 Name the participant's role and type its ID at the boundary. For example, distinguish a buyer's `CustomerId`
@@ -34,6 +44,8 @@ as a nested class of the root. After checking preconditions, apply any state cha
 DDDKit does not detect assignments. Changing a child directly can leave the repository with nothing to save.
 
 Test refusal before calling the repository: a rejected confirmation must leave no new `Confirmed` event.
+In checkout, `ShoppingCart.Created` and `Order.Created` generate IDs with `default_factory`. Each aggregate takes
+its ID from the event but requires an explicit ID on restoration. A missing stored ID must not create a new identity.
 `AggregateEvent` supplies UTC `occurred_on`. If confirmation time means the same instant, use that timestamp
 rather than reading the clock twice. Preserve an earlier business time separately when recording a delayed fact.
 
@@ -44,6 +56,9 @@ independent handling. Choose the payload by asking what the [ChangesHandler](cha
   current name if the business needs only the final value.
 - Capture immutable values when the operation matters in its own right. `Order.LineAdded` carries the product ID,
   quantity and unit price, not a reference to the mutable line. `Order.Confirmed` fixes the amount at confirmation.
+
+An operation can also record a request without changing fields: `Basket.checkout()` just adds the prescriptive
+`Basket.CheckoutBasket` event. It does not mark the basket checked out. See how the [fold translates the request](events.md).
 
 Keep storage bookkeeping separate. The repository setting `modified_at` after commit does not record an event.
 
@@ -68,6 +83,11 @@ Use [DomainError → OrderError](../assets/order_payment/alternatives/draft/orde
 readable messages and structured fields. `DuplicateProduct` identifies both order and product. `OrderNotFound` can be
 raised by the Story and still mean a business rejection. Translate only known constraint violations; let ambiguous
 storage failures surface. Map business errors to transport responses at the edge, not in the domain or runner.
+
+If the caller can correct several independent problems in one attempt, report them together. For example,
+[order creation](../assets/order_payment/app/order/domain/order/aggregate.py) raises one `Shortage` with the requested and available
+quantities for every affected product. Stop when a failed prerequisite makes later checks meaningless. A failed
+stock lookup is not evidence of zero stock.
 
 If no object owns a decision, look for a missing concept before creating a Domain Service. Start with a typed pure
 function taking domain values, not repositories or clients. The process loads inputs; the aggregate checks and applies

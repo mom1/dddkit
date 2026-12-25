@@ -123,7 +123,8 @@ uvx --python 3.13 --from skills-ref==0.1.1 agentskills validate skills/dddkit
 
 The repository tests run a temporary copy of the example against this checkout to keep bytecode out of the bundle.
 [The checkout test](../tests/test_skill_runners.py) runs the example's draft model, changes handler, application,
-and storage tests with the repository's dependencies. Keep shared behavioral checks in the example.
+storage and bookstore tests with the repository's dependencies, including checkout, restarts, redelivery
+and outbox dispatch. Keep shared behavioral checks in the example.
 [Root tests](../tests/test_skill_examples.py) also check bundle links, public exports and cross-layer delivery.
 The root dev group includes Dishka for the main demo. For the full suite
 including pytest-bdd, follow the example README in a fresh external copy. From the repository root, point
@@ -135,7 +136,7 @@ including pytest-bdd, follow the example README in a fresh external copy. From t
     export PYTHONPATH="$PWD/src"
     cd "$example"
     .venv/bin/python -c 'import dddkit; print(dddkit.__file__)'
-    .venv/bin/python -m alternatives.draft
+    .venv/bin/python -m app
     .venv/bin/python -m pytest --cov --cov-branch
 )
 ```
