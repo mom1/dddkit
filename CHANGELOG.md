@@ -1,5 +1,21 @@
 <!--next-version-placeholder-->
 
+## v0.6.0 (2026-12-25)
+
+### ✨ New
+-  Add typed Story runners and state outputs
+
+### ♻ Changes
+-  Release the DDDKit library and skills independently
+
+### 🐛 Bugs
+-  Handle awaitable results in event brokers and Story steps
+
+-  Record early Story failures consistently across Prometheus integrations
+
+### 📝 Documentation
+-  Clarify aggregate persistence and event publication responsibilities
+
 ## v0.5.0 (2026-04-13)
 
 ### ✨ New
