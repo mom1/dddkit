@@ -48,6 +48,10 @@ install:												## Install the project, dependencies, and pre-commit for loc
 	@uv sync --all-extras
 	@echo "${OK} Installation complete! 🎉"
 
+.PHONY: skills-install
+skills-install: ## Install working-tree skills for local agents
+	@python3 skills/install.py
+
 .PHONY: upgrade
 upgrade:       									## Upgrade all dependencies to the latest stable versions
 	@echo "${INFO} Updating all dependencies 🆙"

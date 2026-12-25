@@ -15,6 +15,18 @@ application-owned transactions, outbox delivery, and saga/process state. It is n
 
 ## Install from a checkout
 
+For local development on macOS or Linux, run `make skills-install` with Python 3.10+ to copy both working-tree
+bundles (including uncommitted changes) into `~/.local/share/dddkit/skills/` and link them under `~/.agents/skills/`.
+The installer skips the example's `.venv` and `.ruff_cache` directories. It refuses conflicting links and keeps
+each previous installation under `~/.local/share/dddkit/previous-*/skills/`. Remove old backups manually when no
+longer needed. Run the same command yourself to refresh the snapshot. If link creation fails during the
+first installation, fix the cause and rerun the command. It reuses links that already point at the planned
+destination. It will not replace an existing snapshot with missing links.
+If you interrupt an update, the installer tries to restore the previous snapshot unless the new one is already
+in place. If recovery fails, check the backup directory before retrying.
+
+For a single bundle or project scope, use the manual instructions below instead.
+
 Clone or download a DDDKit revision that contains `skills/dddkit`. Review the skill before installing it.
 Installing the Python package does **not** install the agent skill, and installing the skill does not add Python dependencies.
 The `skills/` tree is distributed through this repository, not the Python wheel or sdist.
