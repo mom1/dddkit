@@ -13,6 +13,25 @@ The skill guides an agent from business scenarios and invariants to aggregates, 
 events, and Story-based processes. It supports both dataclasses and Pydantic, and distinguishes DDDKit capabilities from
 application-owned transactions, outbox delivery, and saga/process state. It is not a strategic DDD course or a CRUD generator.
 
+## Choose a version
+
+Check for an existing `dddkit` installation and back up local changes before installing or updating.
+Run the CLI in your target project. Choose one source, not both:
+
+- Current `main`, once merged: `npx skills@1.11.0 add mom1/dddkit -s dddkit --project`. This can include unreleased changes.
+- A published tag: `npx skills@1.11.0 add 'mom1/dddkit#skills/dddkit/v1.0.0' -s dddkit --project`.
+  The tag is an example, not a claim that the release exists. Choose an available
+  [GitHub release](https://github.com/mom1/dddkit/releases). A missing tag should fail; do not silently use `main`.
+
+For a CLI installation, run `npx skills@1.11.0 update dddkit --project` in the same project. Check `skills-lock.json`
+for the source and commit. A pinned installation must keep its `ref` and commit; to change versions, explicitly
+select another tag. These routes were tested with the CLI against an isolated Git remote, not a public release.
+
+Without Node.js, download the skill asset (for example `dddkit-1.0.0.zip`), not GitHub's source archive.
+Extract it to a new directory. Review and copy the entire `dddkit/` folder to one destination below.
+For updates, compare a fresh extraction with the installed folder before replacing it. The skill and the Python
+package are released independently.
+
 ## Install from a checkout
 
 For local development on macOS or Linux, run `make skills-install` with Python 3.10+ to copy both working-tree
@@ -157,6 +176,50 @@ Expect the checkout's `src/dddkit`, not `site-packages`. Check the full copy
 with the target agent's scanner and loader before advertising a new install route. Format validation, scanning,
 file discovery and running tests are separate checks. They do not prove model behavior, real charges or reliable delivery.
 Copied installations do not auto-update.
+
+## Release and recovery
+
+Start the commit subject with a marker and a space. For squash merges, check the final subject.
+Each product takes its strongest change since its own highest reachable release tag:
+
+| Marker | Library | Skill |
+| --- | --- | --- |
+| 💥 `:boom:` | major | major |
+| ✨ `:sparkles:` | minor | minor |
+| 🐛 `:bug:` or ♻️ `:recycle:` | patch | patch |
+| 📝 `:memo:` | none | patch |
+| ✅ `:white_check_mark:`, 🔧 `:wrench:`, ⬆️ `:arrow_up:` | none | none |
+
+Unknown markers are logged without a bump. A new skill starts at 1.0.0 on its first qualifying change.
+The root `LICENSE` belongs to the library. Each skill ships its own MIT notice in `LICENSE.md`.
+Keep the notices in sync and exclude hidden files and directories from the source bundles.
+Root tests, shared docs and developer instructions alone do not release products. Skill tags point to the
+verified `main` commit; each release has its own notes and ZIP. Only the library adds a root `CHANGELOG.md`
+commit and uses `vX.Y.Z`. Do not add a changelog or version field to a skill.
+
+Release notes use the [Gitmoji sections](../.github/publishing/notes.cjs) and the
+[changelog template](../.github/templates/template.hbs). Within each section, newer commits come first.
+The rules above decide whether to release. A dependency update, for example, can appear in the notes without
+triggering a release by itself. Dependency entries omit the commit body.
+
+For pull requests to `main` or `master` and pushes to `main`, [CI](../.github/workflows/ci.yml) tests the example
+against the checkout, runs the release tests, validates the manifests and verifies each skill ZIP against Git.
+Only pushes to `main` can start a new release. Manual PyPI retries queue alongside automatic releases rather
+than replacing a pending push.
+[The release script](../release.config.js) runs semantic-release 26 once per product, skills first
+and the library last. The [product rules](../.github/publishing/products.cjs) select the same commits for version
+analysis and release notes. The tag format alone does not filter commits by path.
+
+A skill's history excludes commits whose ancestry predates its manifest, even if they merge after its first tag.
+The release planner rejects malformed `pyproject.toml` at the candidate revision. If a historical version cannot
+be parsed as TOML, the planner counts edits to or from that version as library changes and applies the usual markers.
+
+Recovery is manual. Check `main`, the changelog, tags and GitHub Releases before retrying. A tag may already exist
+even if the upload failed. In that case, finish the release from the tagged revision, not the current branch tip:
+a rerun may treat the tag as a completed release. Never move a tag or force-push.
+For a failed PyPI upload, dispatch [Release](../.github/workflows/release.yml) from `main` with the published
+library tag (`vX.Y.Z`).
+Never dispatch from a historical tag or use a skill tag for PyPI.
 
 ## Format and installation references
 

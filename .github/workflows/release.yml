@@ -3,52 +3,149 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Retry the PyPI upload for a published library tag (vX.Y.Z)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: dddkit-release
+  cancel-in-progress: false
+  queue: max
+
 jobs:
+  ci:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
   release:
-    name: Release
-    if: "!contains(github.event.head_commit.message, ':bookmark:')"
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+      sha: ${{ steps.publish.outputs.sha }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write # to be able to publish a GitHub release
-      issues: write # to be able to comment on released issues
-      pull-requests: write # to be able to comment on released pull requests
-      id-token: write # to enable use of OIDC for trusted publishing and npm provenance
+      contents: write
     steps:
-      - name: Checkout (official GitHub action)
-        uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "lts/*"
-      - name: Install Semantic Release
-        run: >-
-          npm install --location=global
-          semantic-release@25.0.1
-          @semantic-release/changelog@6.0.3
-          @semantic-release/git@10.0.1
-          @semantic-release/exec@7.1.0
-          @semantic-release/github@12.0.1
-          semantic-release-gitmoji@1.6.8
-      - name: Install uv (official Astral action)
-        uses: astral-sh/setup-uv@v7
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.9.7"
-          enable-cache: true
-          python-version: "3.14"
-
-      - name: Set up Python (using uv)
-        run: uv python install
-
-      - name: Install all dependencies
-        run: uv sync --all-extras
-
-      - name: Release
+          version: '0.13.15'
+          enable-cache: false
+          python-version: '3.14'
+      - name: Install release dependencies
+        shell: bash
+        run: |
+          uv python install "$UV_PYTHON"
+          python=$(uv python find --managed-python "$UV_PYTHON")
+          dirname "$python" >> "$GITHUB_PATH"
+          npm install --prefix "$RUNNER_TEMP/release-tools" --ignore-scripts --no-audit --no-fund \
+            semantic-release@26.0.2 yaml@2.9.1 semver@7.8.6 \
+            handlebars@4.7.10 node-emoji@2.2.0 \
+            @semantic-release/git@12.0.0 @semantic-release/changelog@8.0.0 \
+            @semantic-release/github@13.0.0
+          echo "NODE_PATH=$RUNNER_TEMP/release-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Publish GitHub releases
+        id: publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: semantic-release
+          GITHUB_TOKEN: ${{ github.token }} # semantic-release uses x-access-token for Git authentication
+        run: node release.config.js
+
+  check-pypi:
+    needs: release
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && needs.release.result == 'skipped') ||
+       (needs.release.result == 'success' && needs.release.outputs.tag != '' && needs.release.outputs.sha != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download distributions from the published library release
+        id: distributions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIBRARY_TAG: ${{ inputs.tag || needs.release.outputs.tag }}
+          LIBRARY_SHA: ${{ needs.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$LIBRARY_TAG" =~ ^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]; then
+            echo '::error::Expected a library tag in the form vX.Y.Z'
+            exit 1
+          fi
+          sha=$(git rev-parse --verify "refs/tags/${LIBRARY_TAG}^{commit}")
+          if [[ "$GITHUB_EVENT_NAME" == push && "$sha" != "$LIBRARY_SHA" ]]; then
+            echo '::error::The tag SHA does not match the release SHA'
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" HEAD; then
+            echo '::error::The library tag must point to a commit on main'
+            exit 1
+          fi
+          gh release view "$LIBRARY_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,publishedAt |
+            jq -e --arg tag "$LIBRARY_TAG" \
+              '.tagName == $tag and .isDraft == false and .isPrerelease == false and (.publishedAt | type == "string" and length > 0)' >/dev/null
+
+          version=${LIBRARY_TAG#v}
+          wheel="dddkit-${version}-py3-none-any.whl"
+          sdist="dddkit-${version}.tar.gz"
+          dist="$RUNNER_TEMP/pypi-dist"
+          mkdir "$dist"
+          gh release download "$LIBRARY_TAG" --repo "$GITHUB_REPOSITORY" --dir "$dist" --pattern "$wheel" --pattern "$sdist"
+          shopt -s nullglob dotglob
+          files=("$dist"/*)
+          if [[ ${#files[@]} != 2 || ! -f "$dist/$wheel" || ! -s "$dist/$wheel" || ! -f "$dist/$sdist" || ! -s "$dist/$sdist" ]]; then
+            echo '::error::Expected a wheel and an sdist for this library version'
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: bundle
+        with:
+          name: pypi-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pypi-dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    needs: check-pypi
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.check-pypi.result == 'success' && needs.check-pypi.outputs.artifact != ''
+    environment: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.check-pypi.outputs.artifact }}
+          digest-mismatch: error
+          merge-multiple: true
+          path: dist/
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+          enable-cache: false
+      - name: Publish distributions to PyPI
+        run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*

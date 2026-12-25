@@ -4,6 +4,7 @@
 name: CI
 
 on:
+  workflow_call:
   pull_request:
     branches: ["main", "master"]
 
@@ -11,6 +12,44 @@ permissions:
   contents: read
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+          prune-cache: true
+          python-version: '3.13'
+      - name: Install Python
+        shell: bash
+        run: |
+          uv python install "$UV_PYTHON"
+          python=$(uv python find --managed-python "$UV_PYTHON")
+          dirname "$python" >> "$GITHUB_PATH"
+      - name: Test release automation and validate skill bundles
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/release-tools" --ignore-scripts --no-audit --no-fund \
+            semantic-release@26.0.2 yaml@2.9.1 semver@7.8.6 \
+            handlebars@4.7.10 node-emoji@2.2.0 \
+            @semantic-release/git@12.0.0 @semantic-release/changelog@8.0.0 \
+            @semantic-release/github@13.0.0
+          export NODE_PATH="$RUNNER_TEMP/release-tools/node_modules"
+          node --test --test-isolation=none tests/*.test.cjs
+          for manifest in skills/*/SKILL.md; do
+            test -f "$manifest" || continue
+            uvx --python 3.13 --from skills-ref==0.1.1 agentskills validate "${manifest%/*}"
+          done
+          node .github/publishing/check-bundles.cjs
+
   test:
     strategy:
       matrix:
@@ -24,29 +63,35 @@ jobs:
       # https://docs.astral.sh/uv/guides/integration/github/
 
       - name: Checkout (official GitHub action)
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Important for versioning plugins:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Install uv (official Astral action)
-        uses: astral-sh/setup-uv@v8.0.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.11.6"
+          version: "0.13.15"
           enable-cache: true
+          prune-cache: true
           python-version: ${{ matrix.python-version }}
 
       - name: Set up Python (using uv)
         run: uv python install
 
       - name: Install all dependencies
-        run: uv sync --all-extras
+        run: uv sync --locked --all-extras
 
-      - name: Run linting
-        run: make lint
-
-      - name: Run formatting
-        run: make format
-
-      - name: Run tests
-        run: uv run pytest
+      - name: Verify the candidate without autofixes
+        id: checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset PYTEST_PLUGINS PYTEST_ADDOPTS PROMETHEUS_MULTIPROC_DIR prometheus_multiproc_dir
+          uv run --no-sync ruff check --no-fix --no-cache src tests .github/publishing
+          uv run --no-sync ruff format --check --no-cache src tests .github/publishing
+          uv run --no-sync basedpyright src tests
+          uv run --no-sync pytest -W error
+          uv run --no-sync pytest tests --cov=src --cov-branch --cov-fail-under=100 -W error
+          uv build
