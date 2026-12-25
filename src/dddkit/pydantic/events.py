@@ -1,13 +1,13 @@
-from asyncio import gather, get_running_loop, to_thread
+from asyncio import get_running_loop
 from collections.abc import Awaitable, Callable
 from datetime import datetime
-from inspect import iscoroutinefunction
-from types import CoroutineType
-from typing import Any, ClassVar, TypeAlias, TypeVar
+from typing import ClassVar, TypeAlias, TypeVar
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from dddkit._dispatch import dispatch, require_sync
 
 try:
     from uuid import uuid7 as uuid_factory  # pyright: ignore[reportAttributeAccessIssue,reportUnknownVariableType]
@@ -85,24 +85,10 @@ class EventBroker:
 
     def publish(self, event: DomainEvent) -> None:
         for handler in self._get_subscribers(event):
-            handler(event)
+            require_sync(handler(event))
 
     async def async_publish(self, event: DomainEvent) -> None:
-        coroutines: list[CoroutineType[Any, Any, Awaitable[None] | None]] = []
-
-        for h in self._get_subscribers(event):
-            if iscoroutinefunction(h):
-                coroutines.append(h(event))
-            elif self._parallel:
-                coroutines.append(to_thread(h, event))
-            else:
-                h(event)
-
-        if self._parallel:
-            await gather(*coroutines)
-        else:
-            for c in coroutines:
-                await c
+        await dispatch(self._get_subscribers(event), event, parallel=self._parallel)
 
     def instance(self, obj_type: type[ET] | tuple[type[ET], ...] | None) -> Callable[[HandlerEvent], HandlerEvent]:
         _type = obj_type if obj_type is not None else type(None)
