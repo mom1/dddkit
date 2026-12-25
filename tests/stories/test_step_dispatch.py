@@ -7,7 +7,7 @@ from typing import ParamSpec
 
 import pytest
 
-from dddkit.stories import I, Story
+from dddkit.stories import Call, I, Story
 
 P = ParamSpec('P')
 
@@ -56,3 +56,8 @@ def test_sync_story_stops_at_decorated_async_step(confirmation: ConfirmOrder) ->
     with pytest.raises(TypeError, match='synchronous'):
         confirmation(state)
     assert not state.result
+
+
+def test_call_rejects_decorated_async_step() -> None:
+    with pytest.raises(TypeError, match='synchronous'):
+        Call(ConfirmOrder())()
