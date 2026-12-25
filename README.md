@@ -134,42 +134,80 @@ The library provides two implementations of DDD patterns:
 #### Using dataclasses implementation
 
 ```python
-from typing import NewType
-from dataclasses import dataclass, field
-from dddkit.dataclasses import Aggregate, Entity
+from __future__ import annotations
 
-ProductName = NewType('ProductName', str)
+from dataclasses import dataclass, field
+from typing import NewType
+
+from dddkit.dataclasses import Aggregate, AggregateEvent, Repository, ValueObject
+
 ProductId = NewType('ProductId', int)
 BasketId = NewType('BasketId', int)
 
 
-@dataclass(kw_only=True)
-class Product(Entity):
-  product_id: ProductId
-  name: ProductName
-  amount: float = 0
+@dataclass(frozen=True, kw_only=True)
+class BasketItem(ValueObject):
+    product_id: ProductId
+    quantity: int
+
+    def __post_init__(self) -> None:
+        if self.quantity < 1:
+            raise ValueError('Quantity must be positive')
 
 
 @dataclass(kw_only=True)
 class Basket(Aggregate):
-  basket_id: BasketId
-  items: dict[ProductId, Product] = field(default_factory=dict)
+    basket_id: BasketId
+    items: dict[ProductId, BasketItem] = field(default_factory=dict)
 
-  @classmethod
-  def new(cls, basket_id: BasketId):
-    return cls(basket_id=basket_id)
+    @dataclass(frozen=True, kw_only=True)
+    class Created(AggregateEvent):
+        basket_id: BasketId
 
-  def add_item(self, item: Product):
-    if _item := self.items.get(item.product_id):
-      _item.amount = item.amount
+    @dataclass(frozen=True, kw_only=True)
+    class ItemAdded(AggregateEvent):
+        item: BasketItem
 
+    @dataclass(frozen=True, kw_only=True)
+    class QuantityChanged(AggregateEvent):
+        item: BasketItem
 
-# Use repositories and event handling
-from dddkit.dataclasses import Repository
+    @dataclass(frozen=True, kw_only=True)
+    class CheckoutBasket(AggregateEvent):
+        basket_id: BasketId
+
+    @classmethod
+    def new(cls, basket_id: BasketId) -> Basket:
+        basket = cls(basket_id=basket_id)
+        basket.add_event(cls.Created(basket_id=basket_id))
+        return basket
+
+    def add_item(self, item: BasketItem) -> None:
+        if item.product_id in self.items:
+            raise ValueError('Item already in the basket')
+        self.items[item.product_id] = item
+        self.add_event(self.ItemAdded(item=item))
+
+    def change_quantity(self, product_id: ProductId, quantity: int) -> None:
+        if self.items[product_id].quantity == quantity:
+            return
+        item = BasketItem(product_id=product_id, quantity=quantity)
+        self.items[product_id] = item
+        self.add_event(self.QuantityChanged(item=item))
+
+    def checkout(self) -> None:
+        self.add_event(self.CheckoutBasket(basket_id=self.basket_id))
 
 
 class BasketRepository(Repository[Basket, BasketId]):
-  """Repository for basket"""
+    """Repository for baskets."""
+
+
+basket = Basket.new(BasketId(1))
+product_id = ProductId(42)
+basket.add_item(BasketItem(product_id=product_id, quantity=1))
+basket.change_quantity(product_id, 2)
+basket.checkout()
 ```
 
 #### Using pydantic implementation
@@ -181,85 +219,82 @@ uv pip install dddkit[pydantic]
 ```
 
 ```python
+from __future__ import annotations
+
 from typing import NewType
-from dddkit.pydantic import Aggregate, Entity, AggregateEvent
+
 from pydantic import Field
 
-ProductName = NewType('ProductName', str)
+from dddkit.pydantic import Aggregate, AggregateEvent, Repository, ValueObject
+
 ProductId = NewType('ProductId', int)
 BasketId = NewType('BasketId', int)
 
 
-class Product(Entity):
-  product_id: ProductId
-  name: ProductName
-  amount: float = 0
+class BasketItem(ValueObject):
+    product_id: ProductId
+    quantity: int = Field(gt=0)
 
 
 class Basket(Aggregate):
-  basket_id: BasketId
-  items: dict[ProductId, Product] = Field(default_factory=dict)
+    basket_id: BasketId
+    items: dict[ProductId, BasketItem] = Field(default_factory=dict)
 
-  @classmethod
-  def new(cls, basket_id: BasketId):
-    return cls(basket_id=basket_id)
+    class Created(AggregateEvent):
+        basket_id: BasketId
 
-  def add_item(self, item: Product):
-    if _item := self.items.get(item.product_id):
-      _item.amount = item.amount
+    class ItemAdded(AggregateEvent):
+        item: BasketItem
 
+    class QuantityChanged(AggregateEvent):
+        item: BasketItem
 
-# Use repositories and event handling
-from dddkit.pydantic import Repository
+    class CheckoutBasket(AggregateEvent):
+        basket_id: BasketId
+
+    @classmethod
+    def new(cls, basket_id: BasketId) -> Basket:
+        basket = cls(basket_id=basket_id)
+        basket.add_event(cls.Created(basket_id=basket_id))
+        return basket
+
+    def add_item(self, item: BasketItem) -> None:
+        if item.product_id in self.items:
+            raise ValueError('Item already in the basket')
+        self.items[item.product_id] = item
+        self.add_event(self.ItemAdded(item=item))
+
+    def change_quantity(self, product_id: ProductId, quantity: int) -> None:
+        if self.items[product_id].quantity == quantity:
+            return
+        item = BasketItem(product_id=product_id, quantity=quantity)
+        self.items[product_id] = item
+        self.add_event(self.QuantityChanged(item=item))
+
+    def checkout(self) -> None:
+        self.add_event(self.CheckoutBasket(basket_id=self.basket_id))
 
 
 class BasketRepository(Repository[Basket, BasketId]):
-  """Repository for basket"""
+    """Repository for baskets."""
+
+
+basket = Basket.new(BasketId(1))
+product_id = ProductId(42)
+basket.add_item(BasketItem(product_id=product_id, quantity=1))
+basket.change_quantity(product_id, 2)
+basket.checkout()
 ```
 
 ### Aggregate Events
 
-```python
-from typing import NewType
-from dataclasses import dataclass, field
-from dddkit.dataclasses import Aggregate, Entity, AggregateEvent
+Both examples record `Created`, `ItemAdded`, and `QuantityChanged` for actual state changes. Setting the same
+quantity again records nothing. Item events carry immutable `BasketItem` snapshots, so later changes do not
+rewrite earlier events.
 
-ProductName = NewType('ProductName', str)
-ProductId = NewType('ProductId', int)
-BasketId = NewType('BasketId', int)
-
-
-@dataclass(kw_only=True)
-class Product(Entity):
-  product_id: ProductId
-  name: ProductName
-  amount: float = 0
-
-
-@dataclass(kw_only=True)
-class Basket(Aggregate):
-  basket_id: BasketId
-  items: dict[ProductId, Product] = field(default_factory=dict)
-
-  @dataclass(frozen=True, kw_only=True)
-  class Created(AggregateEvent):
-    """Basket created event"""
-
-  @dataclass(frozen=True, kw_only=True)
-  class AddedItem(AggregateEvent):
-    item: Product
-
-  @classmethod
-  def new(cls, basket_id: BasketId):
-    basket = cls(basket_id=basket_id)
-    basket.add_event(cls.Created())
-    return basket
-
-  def add_item(self, item: Product):
-    if _item := self.items.get(item.product_id):
-      _item.amount = item.amount
-      self.add_event(self.AddedItem(item=_item))
-```
+`checkout()` records `CheckoutBasket` without changing the basket's fields. A changes handler can turn this request
+into a domain event, and an outbound adapter can translate it into an integration event. Neither means checkout
+has completed. Handle the request even when there are no basket fields to save.
 
 ### Event Handling
 
