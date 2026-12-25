@@ -6,10 +6,11 @@ from collections import defaultdict
 from collections.abc import Awaitable, Callable, Generator, MutableMapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
-from inspect import iscoroutinefunction
 from typing import Any, ClassVar, Literal, TypeAlias, TypeVar
 
 from typing_extensions import override
+
+from dddkit._dispatch import invoke, require_sync
 
 ST = TypeVar('ST', bound='Story')
 NameMethod: TypeAlias = str
@@ -124,29 +125,23 @@ class Story(metaclass=_StoryType):
 
     def __sync_call(self, state: object) -> None:
         for step in self.I.__steps__:
-            getattr(self, step)(state)
+            require_sync(getattr(self, step)(state))
 
     def __sync_call_with_hooks(self, state: object) -> None:
         context = self.__context__cls__(story=self)
         for idx, step in enumerate(self.I.__steps__):
             method = getattr(self, step)
             with self._step_context(idx, context):
-                method(state)
+                require_sync(method(state))
 
     async def __async_call(self, state: object) -> None:
         for step in self.I.__steps__:
             method = getattr(self, step)
-            if iscoroutinefunction(method):
-                await method(state)
-            else:
-                method(state)
+            await invoke(method, state)
 
     async def __async_call_with_hooks(self, state: object) -> None:
         context = self.__context__cls__(story=self)
         for idx, step in enumerate(self.I.__steps__):
             method = getattr(self, step)
             with self._step_context(idx, context):
-                if iscoroutinefunction(method):
-                    await method(state)
-                else:
-                    method(state)
+                await invoke(method, state)

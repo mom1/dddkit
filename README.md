@@ -295,7 +295,11 @@ async def context():
   await handle_event(product_event)
 ```
 
-> **Note**: Async event handlers are executed sequentially by default. To enable parallel execution, create EventBroker with `parallel=True`:
+`await broker.async_publish(event)` awaits handler results, including those from instances with an async `__call__`.
+`broker.publish(event)` raises `TypeError` if a handler returns an awaitable. Earlier effects are not rolled back.
+
+> **Note**: Async event handlers are executed sequentially by default.
+> To enable parallel execution, create EventBroker with `parallel=True`:
 
 ```python
 # Sequential (default, backward compatible)

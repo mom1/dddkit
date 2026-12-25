@@ -1,5 +1,5 @@
 import asyncio
-import time
+from threading import Event, get_ident
 from unittest.mock import Mock
 
 import pytest
@@ -67,29 +67,27 @@ async def test_given_parallel_mode_when_multiple_async_handlers_then_run_concurr
     basket_changed_factory: type[BasketChangedFactory],
     parallel_event_broker: EventBroker,
 ):
-    """Async handlers execute in parallel when parallel=True, reducing total time."""
-    execution_order: list[str] = []
-    start_time = time.monotonic()
+    started_a = asyncio.Event()
+    started_b = asyncio.Event()
+    completed: list[str] = []
 
-    async def slow_handler_a(event: BasketChanged) -> None:
-        await asyncio.sleep(0.05)
-        execution_order.append('a')
+    @parallel_event_broker.instance(BasketChanged)
+    async def _(event: BasketChanged) -> None:
+        started_a.set()
+        await started_b.wait()
+        completed.append('a')
 
-    async def slow_handler_b(event: BasketChanged) -> None:
-        await asyncio.sleep(0.05)
-        execution_order.append('b')
-
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_a)  # pyright: ignore[reportUnknownArgumentType]
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), slow_handler_b)  # pyright: ignore[reportUnknownArgumentType]
+    @parallel_event_broker.instance(BasketChanged)
+    async def _(event: BasketChanged) -> None:
+        started_b.set()
+        await started_a.wait()
+        completed.append('b')
 
     event = basket_changed_factory.build()
 
-    await parallel_event_broker(event)
-    elapsed = time.monotonic() - start_time
+    await asyncio.wait_for(parallel_event_broker(event), timeout=5)
 
-    assert len(execution_order) == 2
-    assert set(execution_order) == {'a', 'b'}
-    assert elapsed < 0.08, f'Expected parallel execution under 80ms, took {elapsed:.3f}s'
+    assert sorted(completed) == ['a', 'b']
 
 
 async def test_given_sequential_mode_when_multiple_async_handlers_then_both_executed(
@@ -121,28 +119,30 @@ async def test_given_parallel_mode_with_sync_handler_then_runs_in_thread_pool(
     basket_changed_factory: type[BasketChangedFactory],
     parallel_event_broker: EventBroker,
 ):
-    """Sync handlers run in thread pool when parallel=True."""
+    loop = asyncio.get_running_loop()
+    loop_thread = get_ident()
+    worker_started = asyncio.Event()
+    release_worker = Event()
     results: list[str] = []
-    start_time = time.monotonic()
 
-    def sync_handler(event: BasketChanged) -> None:
-        time.sleep(0.05)
+    @parallel_event_broker.instance(BasketChanged)
+    def _(event: BasketChanged) -> None:
+        assert get_ident() != loop_thread
+        _ = loop.call_soon_threadsafe(worker_started.set)
+        assert release_worker.wait(timeout=5), 'Async handler did not release the worker'
         results.append('sync')
 
     @parallel_event_broker.instance(BasketChanged)
     async def _(event: BasketChanged) -> None:
-        await asyncio.sleep(0.05)
+        await asyncio.wait_for(worker_started.wait(), timeout=5)
         results.append('async')
-
-    parallel_event_broker.subscribe(lambda e: isinstance(e, BasketChanged), sync_handler)  # pyright: ignore[reportUnknownArgumentType]
+        release_worker.set()
 
     event = basket_changed_factory.build()
 
     await parallel_event_broker(event)
-    elapsed = time.monotonic() - start_time
 
-    assert elapsed < 0.15, f'Expected parallel execution under 150ms, took {elapsed:.3f}s'
-    assert sorted(results) == ['async', 'sync']
+    assert results == ['async', 'sync']
 
 
 # Tests: Handler Matching
