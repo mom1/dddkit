@@ -299,6 +299,23 @@ wheels = [
 ]
 
 [[package]]
+name = "dddkit"
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/30/35/626cef03d6de7fe4924a46b3e4a886456da09701fc826b6d83ff77fd5037/dddkit-0.6.0.tar.gz", hash = "sha256:2a20b802e8e6c811a67a5ac077a4baa9c0238276beee516a28c0a48880b294e5", size = 31906, upload-time = "2026-12-25T16:32:54.298Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d5/a5/7b4bfb92b91d09c89b2975e0c94d4a68118bbd6c5a2944f29d2240261e11/dddkit-0.6.0-py3-none-any.whl", hash = "sha256:0e9ba3338b8f52ae5a259898933a93d9221b432eb81629f2fd012bfffbe8c812", size = 29747, upload-time = "2026-12-25T16:32:53.274Z" },
+]
+
+[package.optional-dependencies]
+pydantic = [
+    { name = "pydantic" },
+]
+
+[[package]]
 name = "dishka"
 version = "1.10.1"
 source = { registry = "https://pypi.org/simple" }
@@ -512,6 +529,7 @@ name = "order-payment"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "dddkit", extra = ["pydantic"] },
     { name = "dishka" },
     { name = "pydantic" },
     { name = "typing-extensions" },
@@ -531,6 +549,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dddkit", extras = ["pydantic"], specifier = ">=0.6.0,<0.7" },
     { name = "dishka", specifier = "==1.10.*" },
     { name = "pydantic", specifier = ">=2" },
     { name = "typing-extensions", specifier = ">=4.12" },

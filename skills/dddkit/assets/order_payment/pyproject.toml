@@ -2,8 +2,7 @@
 name = "order-payment"
 version = "0.1.0"
 requires-python = ">=3.10"
-# DDDKit comes from the matching checkout until the typed runners are released.
-dependencies = ["pydantic>=2", "dishka==1.10.*", "typing-extensions>=4.12"]
+dependencies = ["dddkit[pydantic]>=0.6.0,<0.7", "pydantic>=2", "dishka==1.10.*", "typing-extensions>=4.12"]
 
 [dependency-groups]
 dev = [
