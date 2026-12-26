@@ -97,6 +97,7 @@ test('publishes the skill ZIP first, then the tagged library wheel and sdist; ou
                         return {data: {permissions: {push: true}, clone_url: githubUrl}}
                     case 'POST /repos/{owner}/{repo}/releases':
                         assert.equal(params.tag_name, gitTag)
+                        assert.equal(params.prerelease, false, `${gitTag} must be a stable release`)
                         assert.equal(params.make_latest, latest)
                         assert.equal(params.body, context.nextRelease.notes)
                         assert.equal(params.draft, true)
