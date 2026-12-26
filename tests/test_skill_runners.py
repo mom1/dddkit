@@ -50,6 +50,7 @@ def test_example_contracts_use_checkout_dddkit(order_payment_project: Path) -> N
             'tests/integration/test_bookstore_demo.py',
             'tests/integration/test_bookstore_flow.py',
             'tests/integration/test_bookstore_store.py',
+            'tests/integration/test_functional.py',
             'tests/integration/test_local_services.py',
             'tests/integration/test_outbox.py',
             'tests/integration/test_storage.py',

@@ -260,6 +260,17 @@ Once saving starts, the [storage tests](tests/integration/test_storage.py) disti
 - **Subscriber failure:** the order is already confirmed. If the event is available, retry delivery with the same ID,
   not the command.
 
+### Alternative: keep draft events until commit
+
+Compare the [functional fold](alternatives/functional/changes.py) with the draft handler. Both prepare line writes
+and confirmation messages in one pass. The function leaves events on the Pydantic order. Its
+[save function](alternatives/functional/repository.py) clears them after a successful write or an empty plan,
+before publishing. Do not plug this fold into the original draft repository: it expects a consuming handler.
+
+In the external copy, run `uv sync --locked` to install the development dependencies, including pytest.
+Then run `.venv/bin/python -m pytest -q tests/integration/test_functional.py` to check repeated saves,
+failed writes and delivery after commit.
+
 ### One process, two model families
 
 [OrderRepository](alternatives/draft/order/infrastructure/persistence/order/repository.py) uses the same `to_order`, changes
