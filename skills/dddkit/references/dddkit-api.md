@@ -13,8 +13,7 @@ Both `dddkit.dataclasses` and `dddkit.pydantic` export:
 
 `dddkit.stories` exports `I`, `Story`, `inject_hooks`, `StoryExecutionContext`, `StepExecutionInfo`,
 `StatusTracker`, `ExecutionTimeTracker`, and `LoggingHook`. Check separately for `Call`, `AwaitCall`, `AsyncCall`,
-`Input`, `Output` and `Result`. The bundled example uses the
-[typed runners](story-runners.md) from the matching checkout.
+`Input`, `Output` and `Result`. The bundled example uses DDDKit's [typed runners](story-runners.md).
 
 Python 3.10+ is supported. `dddkit.pydantic` requires `dddkit[pydantic]` (Pydantic 2).
 Optional metrics integrations live in `dddkit.stories.prometheus` and `dddkit.stories.aioprometheus`, with matching extras.

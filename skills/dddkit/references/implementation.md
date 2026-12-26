@@ -112,8 +112,8 @@ EventBroker dispatches in memory; durability, retries and outbox storage belong 
 
 Implement one complete scenario before expanding. [Test the owner](testing.md): exercise the rule on the
 aggregate, absence of writes on Story rejection and transaction outcomes with the real storage adapter. Verify each
-promised outcome and forbidden effect. The [order example](../assets/order_payment/README.md) requires the matching
-DDDKit checkout with typed runners. Run it only in a separate copy. Loading the skill does not require execution.
+promised outcome and forbidden effect. Run the [order example](../assets/order_payment/README.md) only in a
+separate copy. Loading the skill does not require execution.
 
 Report the decision, owner, verification and remaining uncertainty. In reviews, cite the location and a concrete
 violating scenario. For lost events, trace fold → write → commit → delivery. Test safe process replay after known

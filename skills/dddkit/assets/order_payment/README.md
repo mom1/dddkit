@@ -4,9 +4,8 @@ Copy the entire `assets/order_payment/` directory to a fresh working directory o
 Before running `uv sync`, check that the copy contains `app/`, `alternatives/`, `tests/`, [pyproject.toml](pyproject.toml)
 and [uv.lock](uv.lock). If anything is missing, copy the complete example again.
 Run the commands there, not in an installed skill. Reading or copying the skill never installs packages.
-Use uv with Python 3.13 (the example targets Python 3.10+). The example imports typed runners from the matching
-DDDKit checkout. The lock supplies Pydantic, Dishka and the development tools,
-not DDDKit. Set `DDDKIT_ROOT` to the absolute path of the checkout before running these commands in the copy.
+Use uv with Python 3.13 (the example targets Python 3.10+). `uv sync --locked` installs DDDKit from PyPI.
+You don't need a DDDKit checkout.
 No external service is required. On POSIX, the system time zone database must include `UTC` for event timestamps.
 Minimal images may need the system `tzdata` package. Start in the copy with an unactivated shell and no custom Python path.
 Tested with Python 3.13.7, Pydantic 2.14.4, Dishka 1.10.1, pytest 9.2.0 and pytest-bdd 9.0.1.
@@ -14,12 +13,10 @@ Tested with Python 3.13.7, Pydantic 2.14.4, Dishka 1.10.1, pytest 9.2.0 and pyte
 ```sh
 export UV_PYTHON=3.13
 uv sync --locked --no-dev
-export PYTHONPATH="${DDDKIT_ROOT:?Set DDDKIT_ROOT to the checkout root}/src"
-.venv/bin/python -c 'from dddkit.stories import AwaitCall, Call; import dddkit; print(dddkit.__file__)'
 .venv/bin/python -m app
 ```
 
-Expect the checkout's `src/dddkit/__init__.py`, not `site-packages`. Keep this shell for the checks below.
+Keep this shell for the checks below.
 
 ## Checkout, picking and repeat orders
 
@@ -306,7 +303,7 @@ in the external copy to exercise it.
 uv sync --locked
 .venv/bin/ruff check --no-fix --no-cache .
 .venv/bin/ruff format --check --no-cache .
-.venv/bin/ty check --error-on-warning --extra-search-path "$DDDKIT_ROOT/src"
+.venv/bin/ty check --error-on-warning
 .venv/bin/python -m pytest --cov --cov-branch
 ```
 

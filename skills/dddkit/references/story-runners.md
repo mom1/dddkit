@@ -4,8 +4,8 @@ Give a handler, worker, CLI or parent Story a callable business operation. For e
 and cart ID and returns the new processing order through `AwaitCall[Checkout]`. The caller does not construct
 `Checkout.State` or invoke steps. The [Story](stories.md) defines the process; the runner handles invocation.
 
-Check the installed `dddkit.stories` exports first. The [example](../assets/order_payment/README.md) uses the
-library runners from the matching checkout.
+Check the installed `dddkit.stories` exports first. The [example](../assets/order_payment/README.md) uses
+`AwaitCall` for checkout and `Call` for draft confirmation.
 
 ## Core runners
 
