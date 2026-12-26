@@ -51,6 +51,22 @@ clear them again after saving. Discard the instance on a failed fold or write.
 See [process recovery](processes.md#follow-the-outcome-through-failure)
 for when to replay the process and when folding a copy is an alternative.
 
+## Alternative: fold without consuming events
+
+If the caller needs to keep the events until commit, use the [functional draft fold](../assets/order_payment/alternatives/functional/changes.py).
+It uses Python's `functools.singledispatch`, not a `ChangesHandler` subclass. Each call creates fresh state and
+visits the events once, in order. A quantity edit can change a pending insert. Confirmation adds a notification
+with the amount and timestamp from the event. The function returns both in the draft's usual write plan.
+
+The [save function](../assets/order_payment/alternatives/functional/repository.py) expects a non-consuming fold.
+Keep exclusive access to the order until the DAO commits or the fold finds no work. Only then clear the events,
+before calling subscribers. A failed write leaves the events intact, not necessarily safe to replay. Reconcile
+an unknown commit first. As in the draft, delivery is not durable; use an outbox if losing a message matters.
+
+`singledispatch` selects a function by the first argument. In ty 1.5, a registration can pass type checking
+with the wrong aggregate, state or argument count. [Exercise each registration through the fold](../assets/order_payment/tests/integration/test_functional.py),
+including an unknown event. Calling the registered functions directly would miss dispatch errors.
+
 ## Combine changes before writing
 
 Return the data the DAO needs, not a single event for the repository to interpret. Use a mapper from the handler
