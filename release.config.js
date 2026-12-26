@@ -52,8 +52,8 @@ function forProduct(product, dir, github) {
     plugins.push(buildAssets(product, dir), [{
         ...(github.verifyConditions && {verifyConditions: github.verifyConditions}),
         publish(config, context) {
-            // The GitHub plugin uses branch.main for Latest, not for the release's channel or target.
-            const branch = product.name === null ? context.branch : {...context.branch, main: false}
+            // Reserve Latest for the library. GitHub's plugin otherwise treats non-main releases as prereleases.
+            const branch = product.name === null ? context.branch : {...context.branch, main: false, prerelease: false}
             return github.publish(config, {...context, branch})
         },
         // Do not register GitHub success/fail hooks: they handle comments, labels and issues.
